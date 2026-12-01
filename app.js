@@ -12,7 +12,7 @@ const clean=(x)=>String(x??'').replace(/\s+/g,' ').trim();
 const keyText=(x)=>clean(x).normalize('NFKC').toLocaleLowerCase('en-US');
 let toastTimer;function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3500)}
 let activeTab='read',wordTab='list';
-function nav(tab){activeTab=tab;for(const name of ['read','words','watch'])$(name+'Pane').classList.toggle('active',name===tab);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='read')drawShelf();if(tab==='words')drawWords();if(tab==='watch')drawVideos();window.scrollTo(0,0)}
+function nav(tab){activeTab=tab;for(const name of ['today','read','words','watch'])$(name+'Pane').classList.toggle('active',name===tab);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='read')drawShelf();if(tab==='words')drawWords();if(tab==='watch')drawVideos();window.scrollTo(0,0)}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.tab)));
 function chooseWordTab(next){wordTab=next;document.querySelectorAll('[data-wordtab]').forEach(b=>b.classList.toggle('active',b.dataset.wordtab===next));['list','review','practice'].forEach(x=>show(({list:'wordListPane',review:'reviewPane',practice:'practicePane'})[x],x===next));if(next==='list')drawWordList();if(next==='review')drawReview();if(next==='practice')drawPractice()}
 document.querySelectorAll('[data-wordtab]').forEach(b=>b.addEventListener('click',()=>chooseWordTab(b.dataset.wordtab)));
@@ -258,7 +258,7 @@ async function epubChapters(buffer){
  if(cover)chapters.cover=cover;return chapters;
 }
 
-let book=null,chapter=0,page=0,chapterPages=1,rememberTimer=null,settings=parseLS(K.reader,{font:19,theme:'paper',line:1.75,margin:20,family:'system'}),readerResizeTimer=null;
+let book=null,chapter=0,page=0,chapterPages=1,rememberTimer=null,settings=parseLS(K.reader,{font:19,theme:'paper',line:1.75,margin:20,family:'serif'}),readerResizeTimer=null;
 let savedBookId=parseLS(K.lastBook,null);if(settings.theme==='sepia')settings.theme='paper';if(!['paper','dark','light'].includes(settings.theme))settings.theme='paper';settings.font=Math.min(32,Math.max(15,Number(settings.font)||19));settings.line=Number(settings.line)||1.75;settings.margin=Number(settings.margin)||20;settings.family=settings.family||'system';
 $('bookFile').onchange=async e=>{let f=e.target.files?.[0];if(!f)return;try{toast('Імпортую книгу…');if(f.size>35*1024*1024)throw Error('Файл більший за 35 МБ');const ext=f.name.split('.').pop().toLowerCase();let chapters;if(ext==='epub')chapters=await epubChapters(await f.arrayBuffer());else if(['htm','html'].includes(ext)){const html=await f.text();chapters=[{title:'Текст',paragraphs:plainHtml(html),rich:await sanitizedRichHtml(html)}]}else if(ext==='txt')chapters=textChapters(await f.text());else throw Error('Потрібен EPUB, TXT або HTML');const data={id:uuid(),title:f.name.replace(/\.[^.]+$/,''),chapters,position:{chapter:0,page:0,fraction:0,scroll:0},cover:chapters.cover||'',bookmarks:[],created:Date.now()};await dbPut(data);openBook(data);toast('Книгу додано')}catch(err){toast('Помилка: '+err.message)}finally{e.target.value=''}};
 $('bookSearch').oninput=()=>drawShelf();

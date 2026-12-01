@@ -1,13 +1,13 @@
 {
-  "name": "English Pocket 29.0.0 — Story Lab · Warm Paper",
+  "name": "English Pocket 30.0.0 — Signature Edition",
   "short_name": "English Pocket",
   "description": "Вчити, повторювати, історії, книги та відео. Локальні дані.",
   "lang": "uk",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f1e9",
-  "theme_color": "#286d77",
+  "background_color": "#f4f1e8",
+  "theme_color": "#236b73",
   "icons": [
     {
       "src": "./icon-192.png",
