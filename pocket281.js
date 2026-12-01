@@ -49,5 +49,5 @@
  new MutationObserver(()=>{if(view==='external'&&oldPractice.hidden)show('library')}).observe(oldPractice,{attributes:true,attributeFilter:['hidden']});
  studio.addEventListener('toggle',()=>{if(studio.open&&view!=='studio'&&!advanced)onOpen()});course.addEventListener('toggle',()=>{if(course.open&&view!=='course'&&!advanced){view='course';mark();if(studio.open)studio.open=false;}});
  const prevDraw=drawVideos;drawVideos=function(...a){const r=prevDraw(...a);if(view==='home')renderHome();if(view==='library')renderLibrary();return r};
- window.EP281={show,onOpen,decorateStudio,complete,recent,getCatalog};show('home');const foot=document.querySelector('.app>footer');if(foot)foot.textContent='English Pocket 28.1.0 · Warm Paper · A2+ → B1 · Дані на цьому пристрої';
+ window.EP281={show,onOpen,decorateStudio,complete,recent,getCatalog};show('home');const foot=document.querySelector('.app>footer');if(foot)foot.textContent='English Pocket 29.0.0 · Warm Paper · A2+ → B1 · Дані на цьому пристрої';
 })();

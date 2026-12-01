@@ -48,3 +48,6 @@ html[data-ep27-theme] #translationTray{background:var(--panel)!important;color:v
 /* Rounded edge and a cast shadow across the newly exposed sheet. */
 body.book-reading #pageWindow.ep243-turning::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:44;background:linear-gradient(90deg,#0002,transparent 34%);animation:ep28-cast .62s ease-out both}
 @keyframes ep28-cast{0%,100%{opacity:0}40%{opacity:.6}}
+
+/* Story Lab preferences: compact, inside the existing disclosure. */
+.ep29-story-prefs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.ep29-story-prefs label{display:grid;gap:5px;min-width:0;font-size:13px;color:var(--muted)}.ep29-story-prefs select{width:100%;min-width:0;min-height:44px;font-size:14px}.ep28-story-library>.btn{margin-top:6px}
