@@ -1,7 +1,7 @@
 {
-  "name": "English Pocket 30.0.0 — Signature Edition",
+  "name": "English Pocket 31.0.0 — Focus Edition",
   "short_name": "English Pocket",
-  "description": "Вчити, повторювати, історії, книги та відео. Локальні дані.",
+  "description": "Слова, книги, відео та граматика. Локальні дані.",
   "lang": "uk",
   "start_url": "./index.html",
   "scope": "./",

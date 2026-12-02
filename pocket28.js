@@ -92,5 +92,5 @@ const priorLookup=readerLookup;readerLookup=function(...a){permission.hidden=tru
 D('trayClose').addEventListener('click',()=>permission.hidden=true);D('ep181Translate').textContent='Онлайн';D('traySave').textContent='У словник';const memory=[...D('translationTray').querySelectorAll('button')].find(b=>b.textContent.includes('Запам’ятати переклад'));if(memory)D('translationTray').querySelector('.ep28-translate-more')?.append(memory);
 const prior=applySettings;applySettings=function(...args){const r=prior(...args);D('bookview').dataset.ep28Paper=settings.theme;return r};D('bookview').dataset.ep28Paper=settings.theme;
 const foot=document.querySelector('.app>footer');if(foot)foot.textContent='English Pocket 30.0.0 · Warm Paper · A2+ → B1 · Дані на цьому пристрої';
-applyMode();window.EP28={selectMode,newRepeat,storyPool,nextStory,makeTask,scheduledResult,drawRepeat,drawStory};
+applyMode();window.EP28={get mode(){return mode},selectMode,newRepeat,storyPool,nextStory,makeTask,scheduledResult,drawRepeat,drawStory};
 })();

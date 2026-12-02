@@ -201,7 +201,7 @@
  route.body.append(P('Курс уже зберігає перегляд і нотатки. Тут лише коротка послідовність, щоб не загубитися серед інструментів.'));
  const steps=[['1','Відео','Подивися поточний урок Боба чи Vanessa. Збережи лише потрібні фрази.'],['2','Слова','Пройди нові картки, а складні — повтори за SRS.'],['3','Історія','Прочитай наступний епізод Living Stories та обери продовження.'],['4','Мовлення','Склади власні речення або виконай Canada Quest.']];
  const flow=make('div','ep27-steps');for(const [num,title,desc] of steps){const row=make('div','ep27-step');row.append(make('span','ep27-step-dot',num));const item=make('div');item.append(make('strong','',title),P(desc));row.append(item);flow.append(row)}route.body.append(flow);
- route.body.append(B('Відкрити поточний курс',()=>{D('ep241Lab').open=true;D('ep241Lab').scrollIntoView({block:'start',behavior:'smooth'})},'btn small'));
+ route.body.append(B('Відкрити поточний курс',()=>{nav('archive');D('ep241Lab').open=true;D('ep241Lab').scrollIntoView({block:'start',behavior:'smooth'})},'btn small'));
  const insert= D('ep241Lab');if(insert)insert.before(route.details);else videoList?.before(route.details);
 
  // Expose read-only QA hooks. No special data migration, no cloud interaction.

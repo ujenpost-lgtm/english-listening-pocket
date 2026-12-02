@@ -12,7 +12,7 @@ const clean=(x)=>String(x??'').replace(/\s+/g,' ').trim();
 const keyText=(x)=>clean(x).normalize('NFKC').toLocaleLowerCase('en-US');
 let toastTimer;function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3500)}
 let activeTab='read',wordTab='list';
-function nav(tab){activeTab=tab;for(const name of ['today','read','words','watch'])$(name+'Pane').classList.toggle('active',name===tab);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='read')drawShelf();if(tab==='words')drawWords();if(tab==='watch')drawVideos();window.scrollTo(0,0)}
+function nav(tab){activeTab=tab;for(const name of ['today','read','words','watch','grammar','archive'])$(name+'Pane').classList.toggle('active',name===tab);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='read')drawShelf();if(tab==='words')drawWords();if(tab==='watch')drawVideos();window.scrollTo(0,0)}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.tab)));
 function chooseWordTab(next){wordTab=next;document.querySelectorAll('[data-wordtab]').forEach(b=>b.classList.toggle('active',b.dataset.wordtab===next));['list','review','practice'].forEach(x=>show(({list:'wordListPane',review:'reviewPane',practice:'practicePane'})[x],x===next));if(next==='list')drawWordList();if(next==='review')drawReview();if(next==='practice')drawPractice()}
 document.querySelectorAll('[data-wordtab]').forEach(b=>b.addEventListener('click',()=>chooseWordTab(b.dataset.wordtab)));
@@ -271,16 +271,15 @@ async function drawShelf(){
   list.replaceChildren();show('continueReading',all.some(b=>b.id===savedBookId));
   if(!shown.length){list.append(node('div','empty',all.length?'Немає книги з такою назвою.':'Додай EPUB, TXT або HTML — книги зберігатимуться на цьому пристрої.'));return}
   for(const b of shown){
-   const item=node('div','bookitem');const thumb=b.cover?node('img','bookcover'):node('div','bookcoverplaceholder','📘');
-   if(b.cover){thumb.src=b.cover;thumb.alt='Обкладинка '+b.title;}
-   const content=node('div','stretch'),savedCount=words.filter(w=>wordBookSource(w)===b.title).length;
+   const item=node('div','bookitem');const thumb=b.cover?node('img','bookcover'):node('img','bookcoverplaceholder');
+   thumb.src=b.cover||'./signature-assets/books.svg';thumb.alt='';thumb.onerror=()=>{thumb.onerror=null;thumb.src='./signature-assets/books.svg'};
+   const content=node('div','stretch');
    content.append(node('div','itemtitle',b.title||'Без назви'),node('div','book-percent',fractionOf(b)+'% прочитано'));
    const progress=node('div','progress progress-mini'),filled=node('div');filled.style.width=fractionOf(b)+'%';progress.append(filled);content.append(progress);
-   content.append(node('div','cardmeta',`${b.chapters?.length||0} розділів · ${savedCount} фраз із книги`));
+   content.append(node('div','cardmeta',`${b.chapters?.length||0} розділів`));
    const actions=node('div','mini-actions spaced');
    actions.append(BTN('Читати',async()=>openBook(await dbGet(b.id)),'btn small'));
-   actions.append(BTN('Фрази',()=>{nav('words');chooseWordTab('list');refillBookFilter();$('wordBookFilter').value=b.title;drawWordList()},'btn alt small'));
-   actions.append(BTN('Видалити',async()=>{if(!confirm('Видалити книгу «'+b.title+'»? Картки залишаться.'))return;await dbDelete(b.id);if(book?.id===b.id){book=null;document.body.classList.remove('book-reading','reader-focus');show('libraryView');show('bookview',false)}drawShelf()},'btn ghost small'));
+   const more=node('details','ep31-book-more');more.append(node('summary','','⋯'));more.querySelector('summary').setAttribute('aria-label','Дії з книгою '+b.title);more.append(BTN('Видалити',async()=>{if(!confirm('Видалити книгу «'+b.title+'»? Картки залишаться.'))return;await dbDelete(b.id);if(book?.id===b.id){book=null;document.body.classList.remove('book-reading','reader-focus');show('libraryView');show('bookview',false)}drawShelf()},'btn ghost small'));actions.append(more);
    content.append(actions);item.append(thumb,content);list.append(item);
   }
  }catch(e){list.replaceChildren(node('div','empty','Не вдалося відкрити бібліотеку: '+e.message))}

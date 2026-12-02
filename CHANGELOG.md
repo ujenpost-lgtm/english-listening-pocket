@@ -169,3 +169,8 @@
 
 - Розширення вбудованої бази до 1 491 запису та вдосконалення визначення словоформ.
 - Пріоритет чоловічих англійських голосів, коли вони доступні в системі.
+
+## 31.0.0 — Focus Edition
+- Five focused sections; Today is read-only analytics; simpler books, words and video.
+- Grammar Studio: 24 topics / 120 original tasks; local progress, review scheduling, diagnostics and error practice.
+- Previous conversation course remains available in settings archive.
