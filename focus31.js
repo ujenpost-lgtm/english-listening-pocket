@@ -2,10 +2,10 @@
 'use strict';
 (()=>{
  const D=id=>document.getElementById(id), E=(tag,cl='',text)=>node(tag,cl,text), B=(text,fn,cl='btn')=>BTN(text,fn,cl), P=t=>E('p','smallhint',t);
- const icons={today:'<path d="M3 3v18h18M7 16l4-5 4 2 5-7"/>',read:'<path d="M12 5v16M12 5C8 2 4 3 2 4v15c4-2 7-1 10 2 3-3 6-4 10-2V4c-3-1-6-2-10 1z"/>',words:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/>',watch:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',grammar:'<path d="M3 19 9 5l6 14M5 14h8M16 9h5M18.5 9v10M16 19h5"/>'};
+ const icons={today:'<path d="M3 3v18h18M7 16l4-5 4 2 5-7"/>',read:'<path d="M12 5v16M12 5C8 2 4 3 2 4v15c4-2 7-1 10 2 3-3 6-4 10-2V4c-3-1-6-2-10 1z"/>',words:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/>',watch:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',grammar:'<path d="m2 9 10-5 10 5-10 5zM6 11v6c3 2 9 2 12 0v-6M22 9v6"/>'};
  for(const b of document.querySelectorAll('[data-tab]')){const label={today:'Сьогодні',read:'Книги',words:'Слова',watch:'Відео',grammar:'Навчання'}[b.dataset.tab];if(!label)continue;b.replaceChildren();const i=document.createElementNS('http://www.w3.org/2000/svg','svg');i.setAttribute('viewBox','0 0 24 24');i.setAttribute('aria-hidden','true');i.innerHTML=icons[b.dataset.tab];b.append(i,E('span','ep30-nav-label',label));b.setAttribute('aria-label',label)}
- document.querySelector('.brand .subtitle').textContent='Intelligence · Learning Journey · English at your pace';
- document.querySelector('.app>footer').textContent='English Pocket 32.2.0 · Intelligence · Learning Journey · Дані на цьому пристрої';
+ document.querySelector('.brand .subtitle').textContent='Learn · Recall · Communicate';
+ document.querySelector('.app>footer').textContent='English Pocket 36.0.0 · English Pocket OS · Дані на цьому пристрої';
  const root=D('todayPane');let ticket=0;
  function metric(n,label,detail){const p=E('div','ep31-stat');p.append(E('strong','',String(n)),E('span','',label));if(detail)p.append(P(detail));return p;}
  function line(parent,label,n,max){const r=E('div','ep31-dashboard-line');const h=E('div','row between');h.append(E('span','',label),E('strong','',n+' / '+max));const b=E('progress','ep31-bar');b.max=max||1;b.value=n;b.setAttribute('aria-label',label);r.append(h,b);parent.append(r);}

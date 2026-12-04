@@ -184,3 +184,6 @@
 ## 32.2.0 — Learning Journey
 - Навчання: 14 комунікативних модулів, чотири етапи, джерельні матеріали локально, зв’язки з граматикою.
 - Імпорт карток доступний з верхньої частини Слів.
+
+## 36.0.0 | English Pocket OS
+- Expanded Academy, delayed retrieval, mixed practice, evidence-based profile, new grammar and design refinement. See README_36_0.md.
