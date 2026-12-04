@@ -3,7 +3,7 @@
 (()=>{
  const T=window.EP31GrammarTopics, byId=new Map(T.map(t=>[t[0],t])), KEY='elp-31-grammar-v1', DAY=86400000;
  const E=(t,c='',v)=>node(t,c,v), B=(t,f,c='btn')=>BTN(t,f,c), P=t=>E('p','smallhint',t);
- const root=$('grammarPane');let view='home',filter='all',query='',selected=null;
+ const root=$('ep322Grammar');let view='home',filter='all',query='',selected=null;
  const read=()=>{const a=parseLS(KEY,{});return {...a,items:a?.items||{},notes:a?.notes||{},history:Array.isArray(a?.history)?a.history:[],session:a?.session||null}};
  const save=s=>putLS(KEY,s), norm=x=>String(x??'').normalize('NFKC').toLowerCase().replace(/[‘’]/g,"'").replace(/[.,!?;:]/g,'').replace(/\s+/g,' ').trim();
  const expanded=x=>norm(x).replace(/\b(can't)\b/g,'cannot').replace(/\b(won't)\b/g,'will not').replace(/\b(\w+)n't\b/g,'$1 not').replace(/\b(i)'m\b/g,'$1 am').replace(/\b(\w+)'re\b/g,'$1 are').replace(/\b(\w+)'ve\b/g,'$1 have').replace(/\b(\w+)'ll\b/g,'$1 will');
@@ -42,5 +42,5 @@
  }
  function result(ss){if(!ss)return go('home');view='result';title('GRAMMAR STUDIO','Практику завершено',ss.title);const p=panel(),ok=ss.results.filter(x=>x.ok).length;p.append(E('div','ep31-big',`${ok}/${ss.results.length}`),P('Правильні відповіді · результати збережено'),bar(ok,ss.results.length,'Правильні відповіді'));for(const l of ['A2','B1','B2']){const a=ss.results.filter(x=>byId.get(x.id)?.[1]===l);if(a.length)p.append(P(`${l}: ${a.filter(x=>x.ok).length}/${a.length}`))}buttonRow(p,B('До граматики',()=>go('home')),B('Робота над помилками',()=>go('errors'),'btn alt'));if(ss.kind==='topic'){const t=byId.get(ss.tasks[0]?.id);if(t)activation(t,read())}}
  function render(){if(view==='home')renderHome();else if(view==='catalog')catalog();else if(view==='topic')topic();else if(view==='errors')errors();else if(view==='diagnostic')diagnostic();else if(view==='session')renderSession();else if(view==='result')result(read().session);else if(view==='context')window.EP32?.renderContext(root);}
- window.EP31Grammar={render,home:()=>go('home'),context:()=>go('context'),summary,accepted,status,read};
+ window.EP31Grammar={render,home:()=>go('home'),context:()=>go('context'),summary,accepted,status,read,openTopic:id=>go('topic',id)};
 })();

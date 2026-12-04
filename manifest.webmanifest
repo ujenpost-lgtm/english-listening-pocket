@@ -1,7 +1,7 @@
 {
-  "name": "English Pocket 32.1.0 — Intelligence · Practical Update",
+  "name": "English Pocket 32.2.0 — Intelligence · Learning Journey",
   "short_name": "English Pocket",
-  "description": "Слова, книги, відео та граматика. Локальні дані.",
+  "description": "Слова, книги, відео та навчання. Локальні дані.",
   "lang": "uk",
   "start_url": "./index.html",
   "scope": "./",

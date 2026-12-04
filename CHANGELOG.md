@@ -180,3 +180,7 @@
 - Five focused sections; Today is read-only analytics; simpler books, words and video.
 - Grammar Studio: 24 topics / 120 original tasks; local progress, review scheduling, diagnostics and error practice.
 - Previous conversation course remains available in settings archive.
+
+## 32.2.0 — Learning Journey
+- Навчання: 14 комунікативних модулів, чотири етапи, джерельні матеріали локально, зв’язки з граматикою.
+- Імпорт карток доступний з верхньої частини Слів.
