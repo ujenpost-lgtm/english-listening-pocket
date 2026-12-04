@@ -1,3 +1,9 @@
+# 32.0.0 — Intelligence Edition
+- English Brain: unified evidence profile, weekly analytics and topic error intelligence.
+- Grammar in Context: curated and free-production tasks with a separate journal.
+- Coach Bridge: explicit JSON hand-off and validated feedback import.
+- Preserved 31.0 stores and five main tabs; updated PWA cache.
+
 # 30.0.0 — The Signature Edition
 
 Оновлення інтерфейсу: Today, MIN/STD/MAX, Warm Paper Pro, жанрові обкладинки, відеопрев’ю за дозволом, читалка. Див. README_30_0.md.
