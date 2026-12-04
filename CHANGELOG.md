@@ -187,3 +187,14 @@
 
 ## 36.0.0 | English Pocket OS
 - Expanded Academy, delayed retrieval, mixed practice, evidence-based profile, new grammar and design refinement. See README_36_0.md.
+
+## 36.1.0 — Indigo
+- Streamlined Today; no content after weekly metrics.
+- Neutral light and graphite dark palette, indigo accent, simplified components and updated icons.
+- No learning schema or content changes.
+
+## 36.2.0 — Warm Paper Illustrated
+- Cream, teal and terracotta UI with local illustrated accents and new pocket icon.
+- Compact Today retained; no additional analytics.
+- Short button and navigation animations; reduced-motion support.
+- No learning or storage schema changes.

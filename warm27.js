@@ -20,10 +20,10 @@
 
  // Warm Paper is the default only on first upgrade; user choice persists on this device.
  let theme=EPStore.getItem(key+'theme')||'paper';
- const setTheme=(value)=>{theme=value==='night'?'night':'paper';document.documentElement.dataset.ep27Theme=theme;EPStore.setItem(key+'theme',theme);if(themeButton)themeButton.textContent=theme==='paper'?'◐ Перейти в нічний режим':'☀ Повернути Warm Paper';
-  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='paper'?'#f4f1e9':'#141f26';};
+ const setTheme=(value)=>{theme=value==='night'?'night':'paper';document.documentElement.dataset.ep27Theme=theme;EPStore.setItem(key+'theme',theme);if(themeButton)themeButton.textContent=theme==='paper'?'◐ Перейти в нічний режим':'☀ Світлий режим';
+  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='paper'?'#f5eee2':'#1b2423';};
  let themeButton=null;
- const settings=D('settingsDialog');if(settings){const themeRow=make('div','box ep27-theme-box');themeRow.append(make('strong','','Оформлення · Warm Paper'),P('Світла паперова палітра за замовчуванням. Для вечірнього читання є м’який нічний режим.'));
+ const settings=D('settingsDialog');if(settings){const themeRow=make('div','box ep27-theme-box');themeRow.append(make('strong','','Оформлення · Warm Paper Illustrated'),P('Тепла паперова палітра або нічний режим.'));
  themeButton=B('◐ Перейти в нічний режим',()=>setTheme(theme==='paper'?'night':'paper'),'btn alt');themeRow.append(themeButton);
  const oldAppearance=settings.querySelector('.ep22-preferences');if(oldAppearance)oldAppearance.after(themeRow);else settings.prepend(themeRow)}setTheme(theme);
  const brandMark=document.querySelector('.brand-mark');if(brandMark){brandMark.textContent='✦';brandMark.setAttribute('aria-label','English Pocket')}

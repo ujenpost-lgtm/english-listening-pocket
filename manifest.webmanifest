@@ -1,13 +1,13 @@
 {
-  "name": "English Pocket 36.0.0 | English Pocket OS",
+  "name": "English Pocket 36.2.0 | Warm Paper Illustrated",
   "short_name": "English Pocket",
   "description": "Слова, книги, відео та навчання. Локальні дані.",
   "lang": "uk",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f1e8",
-  "theme_color": "#236b73",
+  "background_color": "#f5eee2",
+  "theme_color": "#f5eee2",
   "icons": [
     {
       "src": "./icon-192.png",
