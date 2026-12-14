@@ -267,15 +267,15 @@ function fractionOf(b){const c=Math.max(0,Number(b?.position?.chapter)||0),f=Num
 async function drawShelf(){
  const list=$('booksList');try{
   const all=(await dbList()).sort((a,b)=>(b.readAt||b.created||0)-(a.readAt||a.created||0));
-  const query=keyText($('bookSearch').value||'');const shown=all.filter(b=>keyText(b.title).includes(query));
+  const query=keyText($('bookSearch').value||'');const shown=all.filter(b=>keyText(b.title).includes(query));const order=$('ep40BookSort')?.value||'recent';if(order==='title')shown.sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'uk'));if(order==='progress')shown.sort((a,b)=>fractionOf(b)-fractionOf(a));
   list.replaceChildren();show('continueReading',all.some(b=>b.id===savedBookId));
   if(!shown.length){list.append(node('div','empty',all.length?'Немає книги з такою назвою.':'Додай EPUB, TXT або HTML — книги зберігатимуться на цьому пристрої.'));return}
   for(const b of shown){
    const item=node('div','bookitem');const thumb=b.cover?node('img','bookcover'):node('img','bookcoverplaceholder');
-   thumb.src=b.cover||'./signature-assets/books.svg';thumb.alt='';thumb.onerror=()=>{thumb.onerror=null;thumb.src='./signature-assets/books.svg'};
+   thumb.src=b.cover||'./signature-assets/books.svg';thumb.alt='';thumb.loading='lazy';thumb.onerror=()=>{thumb.onerror=null;thumb.src='./signature-assets/books.svg'};
    const content=node('div','stretch');
    content.append(node('div','itemtitle',b.title||'Без назви'),node('div','book-percent',fractionOf(b)+'% прочитано'));
-   const progress=node('div','progress progress-mini'),filled=node('div');filled.style.width=fractionOf(b)+'%';progress.append(filled);content.append(progress);
+   const progress=node('div','progress progress-mini'),filled=node('div');progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','Прочитано: '+b.title);progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax','100');progress.setAttribute('aria-valuenow',String(fractionOf(b)));filled.style.width=fractionOf(b)+'%';progress.append(filled);content.append(progress);
    content.append(node('div','cardmeta',`${b.chapters?.length||0} розділів`));
    const actions=node('div','mini-actions spaced');
    actions.append(BTN('Читати',async()=>openBook(await dbGet(b.id)),'btn small'));
@@ -558,5 +558,5 @@ $('backupFile').onchange=async e=>{
 };
 
 // Starting view intentionally simple: open the library instead of covering it with dashboards.
-async function init(){drawWordStats();drawShelf();drawVideos();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+async function init(){drawWordStats();drawShelf();drawVideos();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(e=>{console.warn('PWA:',e.message);window.EP40PWAError=e.message});}
 init();

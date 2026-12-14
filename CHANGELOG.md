@@ -198,3 +198,6 @@
 - Compact Today retained; no additional analytics.
 - Short button and navigation animations; reduced-motion support.
 - No learning or storage schema changes.
+
+## 40.0.0 ONE
+See README_40_0.md: integrated stability, Academy, Data Vault and Signature experience update.

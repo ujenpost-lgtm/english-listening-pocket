@@ -1,0 +1,14 @@
+/* Warm Paper Signature RC: additive, preserves the compact Today view. */
+#grammarPane .ep36-curriculum{position:relative;isolation:isolate;gap:10px}
+#grammarPane .ep36-curriculum .ep31-topic[data-ep40-step]{position:relative;padding-inline-start:58px;min-height:74px;text-align:start;overflow:visible}
+#grammarPane .ep36-curriculum .ep31-topic[data-ep40-step]::before{content:attr(data-ep40-step);position:absolute;inset-inline-start:12px;top:15px;width:32px;height:32px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:50%;font:700 14px Georgia,serif;color:var(--txt)}
+#grammarPane .ep36-curriculum .ep31-topic[data-ep40-state="started"]::before{background:var(--ep27-soft);border-color:var(--accent);color:var(--txt)}
+#grammarPane .ep36-curriculum .ep31-topic[data-ep40-state="solid"]::before{content:'✓';background:var(--ep30-hero);color:#fff;border-color:transparent}
+#grammarPane .ep36-curriculum .ep36-group-label{margin-block:16px 3px;font-weight:700;letter-spacing:.01em;color:var(--muted)}
+.ep40-evidence{display:block;color:var(--muted);font-size:12px;line-height:1.45}
+#grammarPane .ep33-choice{min-height:48px;white-space:normal;overflow-wrap:anywhere}
+#ep33Practice .ep33-question{line-height:1.45;margin-block:14px}
+#ep33Practice:has(.ep33-question) .ep33-panel{padding:clamp(12px,4vw,24px)}
+html[data-ep27-theme] :is(button, a, input, select, textarea, summary):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#grammarPane .ep36-curriculum *{animation:none!important;transition:none!important}}
+@media(max-width:360px){#grammarPane .ep36-curriculum .ep31-topic[data-ep40-step]{padding-inline-start:50px}#grammarPane .ep36-curriculum .ep31-topic[data-ep40-step]::before{inset-inline-start:8px}}
