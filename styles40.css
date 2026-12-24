@@ -626,3 +626,30 @@ html[data-ep27-theme] :is(button, a, input, select, textarea, summary):focus-vis
 body.book-reading .app>footer{display:none!important}
 
 #grammarPane .ep36-group-label:nth-of-type(1){background-image:url("./warm-assets/chat.webp")}#grammarPane .ep36-group-label{min-height:42px;display:flex;align-items:center;padding-right:52px;background-image:url("./warm-assets/journey.webp");background-size:37px 32px;background-repeat:no-repeat;background-position:right 9px center}
+
+/* 41.0: reliable reader viewport + concise, always visible vocabulary metrics */
+body.book-reading #bookview:not([hidden]){position:fixed!important;inset:0!important;display:flex!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;z-index:1000!important}
+body.book-reading #readPane{transform:none!important;animation:none!important}
+body.book-reading #pageWindow{display:block!important;flex:1 1 0!important;min-height:0!important;height:auto!important;width:100%!important;position:relative!important;overflow:hidden!important;perspective:none!important;transform-style:flat!important}
+body.book-reading #pageText{display:block!important;position:relative!important;width:100%!important;max-width:100%!important;min-height:0!important;visibility:visible!important;opacity:1!important;scroll-snap-type:none!important;box-sizing:border-box!important;scroll-behavior:auto!important}
+body.book-reading #pageText[data-layout="scroll"]{column-count:1!important;column-width:auto!important;column-gap:normal!important;column-fill:balance!important;overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y!important;scrollbar-width:thin!important;padding-bottom:40px!important}
+body.book-reading #pageText[data-layout="pages"]{column-count:auto!important;column-fill:auto!important;overflow-x:auto!important;overflow-y:hidden!important}
+body.book-reading #pageText img{max-width:100%!important;height:auto!important;object-fit:contain!important}
+body.book-reading #pageText p,body.book-reading #pageText li{overflow-wrap:anywhere}
+body.book-reading #bookview>.readfooter,body.book-reading #bookview>.reader-topline{flex:0 0 auto!important}
+.ep41-reader-empty{padding:12px;border:1px solid currentColor;border-radius:10px}
+.ep41-vocab-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.ep41-vocab-stats .ep31-stat{min-width:0;padding:10px 4px;text-align:center;display:grid;gap:3px}
+.ep41-vocab-stats .ep31-stat strong{font-size:clamp(20px,5vw,30px);line-height:1.1;font-variant-numeric:tabular-nums}
+.ep41-vocab-stats .ep31-stat span{font-size:clamp(11px,2.9vw,14px);line-height:1.25;overflow-wrap:anywhere}
+.ep41-mastery-info{padding:5px 2px;font-size:13px}.ep41-mastery-info summary,.ep41-forecast summary{cursor:pointer}
+.ep41-review-plan{padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.ep41-review-plan strong{font-size:22px}.ep41-review-plan p{margin-top:6px}
+.ep41-cue{font-size:clamp(20px,5vw,28px)!important;line-height:1.35;font-weight:650!important;overflow-wrap:anywhere}
+.ep41-answer{width:100%;margin:8px 0;font-size:18px}
+.ep41-feedback{display:grid;gap:9px;margin-top:10px}
+.ep41-rating{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ep41-rating button{display:flex!important;flex-direction:column;gap:3px;min-height:57px;padding:8px 4px!important;white-space:normal}
+.ep41-rating small{font-size:12px;font-weight:400}.ep41-rating button:disabled{opacity:.45}
+.ep41-forecast{padding:12px;border:1px solid var(--line);border-radius:12px}.ep41-forecast .row{padding:5px 0}
+@media(max-width:340px){.ep41-vocab-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}

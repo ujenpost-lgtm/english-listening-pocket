@@ -1,0 +1,26 @@
+'use strict';
+const assert=require('node:assert/strict'),C=require('./review41-core.js'),D=C.DAY,t=new Date(2026,11,10,12).getTime();
+const mk=(id='a',due=t,last=t-D)=>({id,text:'come across',meaning:'натрапити',srs:{reps:1,last,due,streak:1,interval:1}});
+assert.equal(C.recall(10,10),.9);assert.ok(Math.abs(C.daysFor(10)-10)<1e-10);
+const w=mk(),old=JSON.stringify(w),initial=C.initial(w,3,t-D);assert.equal(initial.fsrs41.stability,3.7145);assert.equal(initial.due,t);
+w.srs=initial;
+const hard=C.rate(w,2,t,{scheduled:true,dueAt:t,production:true}),good=C.rate(w,3,t,{scheduled:true,dueAt:t,production:true}),easy=C.rate(w,4,t,{scheduled:true,dueAt:t,production:true}),again=C.rate(w,1,t,{scheduled:true,dueAt:t});
+assert.ok(again.due<hard.due&&hard.due<=good.due&&good.due<=easy.due);
+assert.equal(again.due,t+10*C.MIN);assert.equal(again.fsrs41.successDays.length,0);
+const early=C.rate({...w,srs:good},4,t+1000,{scheduled:false,production:true});
+assert.equal(early.due,good.due);assert.equal(early.reps,good.reps);assert.equal(early.fsrs41.reviews,good.fsrs41.reviews);
+const retry=C.rate({...w,srs:again},4,t+C.MIN,{scheduled:false,retry:true,production:true});assert.equal(retry.due,again.due);assert.equal(retry.fsrs41.productionDays.length,0);
+assert.equal(C.status({...w,srs:good},t),'learning');
+const d2=good.due,third=C.rate({...w,srs:good},3,d2,{scheduled:true,dueAt:d2,production:true});assert.equal(C.status({...w,srs:third},d2),'mastered');
+const missed=C.rate({...w,srs:third},1,third.due,{scheduled:true,dueAt:third.due});assert.equal(C.status({...w,srs:missed},third.due),'learning');
+const stale=mk('stale',t-3*D),due=mk('due'),future=mk('future',t+D),newCard={id:'new',text:'new',meaning:'новий',srs:{reps:0,last:0}};
+assert.deepEqual(C.queue([future,due,stale,newCard],12,t).map(x=>x.id),['stale','due']);
+assert.deepEqual(C.queue([future,due,stale,newCard],12,t,true).map(x=>x.id),['future']);
+assert.equal(C.status(newCard,t),'new');assert.deepEqual(C.stats([due,stale,future,newCard],t),{total:4,newCount:1,learning:3,mastered:0,due:2,missing:0,reviewedToday:0});
+assert.equal(C.stats([{...w,srs:third}],d2).mastered,1);
+assert.equal(C.forecast([future,due,stale],t).reduce((n,x)=>n+x.count,0),1);
+const legacy={...mk(),recallHistory:[{day:'2026-12-01',ok:true,kind:'test'},{day:'2026-12-05',ok:true,kind:'test'},{day:'2026-12-10',ok:true,kind:'srs'}]};
+assert.equal(C.status(legacy,t),'mastered');assert.equal(C.status({...legacy,recallHistory:[...legacy.recallHistory,{day:'2026-12-10',ok:false,kind:'srs'}]},t),'learning');
+const before=JSON.stringify(legacy);C.memory(legacy,t);C.stats([legacy],t);assert.equal(JSON.stringify(legacy),before);
+for(let k=0;k<50;k++){const g=1+k%4,w2={...w,srs:C.initial(w,g,t-D)},next=C.rate(w2,g,t+k*D,{scheduled:true,dueAt:t});assert.ok(Number.isFinite(next.due)&&Number.isFinite(next.fsrs41.stability)&&next.fsrs41.difficulty>=1&&next.fsrs41.difficulty<=10);}
+console.log('41: FSRS memory, all four grades, due/extra separation, no early inflation, retry, legacy state, mastery, forecasting passed.');

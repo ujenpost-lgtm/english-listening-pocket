@@ -201,3 +201,12 @@
 
 ## 40.0.0 ONE
 See README_40_0.md: integrated stability, Academy, Data Vault and Signature experience update.
+
+## 41.0.0 — Smart Learning Update
+- Reader: вертикальний режим за замовчуванням, виправлення висоти viewport, текстовий fallback, EPUB XML namespaces, захищене збереження позиції, перемикач сторінок/прокрутки.
+- Vocabulary: видимі освоєні/закріплення/до повторення/усього, критерій доказового пригадування в різні дні.
+- FSRS-4.5 memory model з локальними кроками навчання, окремою добровільною практикою, 4 оцінками, перевіркою, повтором помилок, 7-денним планом. Старі дані збережено.
+- Версія та кеш оновлені; тести логіки пройдено. Браузерний тест надано, але в середовищі відсутній виконуваний Chromium; потрібна перевірка на пристрої.
+
+## 42.0.0 — Adaptive Learning
+- A2–B1 adaptive plan, time budgets, due-first vocabulary review, modality evidence, Nordic Blue theme. Existing storage and reader retained.

@@ -1,0 +1,35 @@
+/* Nordic Blue — restrained, high contrast, mobile-first. */
+html[data-ep27-theme][data-ep42-theme="nordic"]{color-scheme:light;--bg:#f2f6fb;--panel:#fff;--panel2:#e8f0f9;--line:#d4e0ed;--txt:#20354b;--muted:#526b83;--accent:#235c91;--bright:#194e80;--danger:#a33038;--ep27-soft:#e1ecf7;--ep27-book:#fcfbf5;--ep27-shadow:0 4px 18px #214f7b0b;--ep30-sand:#e8f0f9;--ep30-ink:#20354b;--ep30-hero:#204f7c;--ep30-onhero:#fff;--hero-button-bg:#fff;--hero-button-fg:#204f7c}
+html[data-ep42-theme="nordic"] .ep31-title,html[data-ep42-theme="nordic"] .ep30-title,html[data-ep42-theme="nordic"] .ep322-hero h1{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:730;letter-spacing:-.045em}
+html[data-ep42-theme="nordic"] .ep30-metric,html[data-ep42-theme="nordic"] .ep31-panel,html[data-ep42-theme="nordic"] .ep41-vocab-stats>*{box-shadow:none!important;border-radius:16px}
+html[data-ep42-theme="nordic"] .ep30-metric::before,html[data-ep42-theme="nordic"] .ep30-metric::after{display:none!important}
+#ep42Plan[hidden]{display:none!important}
+#ep322LearningNav .ep322-tabs{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:5px}
+#ep322LearningNav .ep322-tab{font-size:clamp(11px,2.9vw,14px);padding:8px 4px;min-height:48px;overflow-wrap:anywhere}
+#ep42Plan{display:grid;gap:12px}
+.ep42-hero,.ep42-panel{border-radius:18px;padding:clamp(15px,4vw,25px);min-width:0;border:1px solid var(--line)}
+.ep42-hero{background:var(--ep30-hero);color:var(--ep30-onhero);border-color:transparent}
+.ep42-eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em}
+.ep42-hero h1{color:inherit;font:750 clamp(25px,5vw,36px)/1.15 system-ui,sans-serif;margin:8px 0;letter-spacing:-.035em}
+.ep42-hero p{color:inherit;line-height:1.45;margin:0 0 16px;opacity:.95}
+.ep42-budget{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ep42-choice{min-height:44px;border-radius:9px;color:#fff;background:#ffffff14;border:1px solid #ffffff55;font:650 14px system-ui;cursor:pointer}
+.ep42-choice[aria-pressed=true]{background:#fff;color:#204f7c;border-color:#fff}
+.ep42-panel{background:var(--panel);color:var(--txt)}
+.ep42-panel h2,.ep42-panel h3{margin:0 0 8px;font:700 18px/1.35 system-ui,sans-serif;letter-spacing:-.02em}
+.ep42-heading,.ep42-action{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ep42-time{font-size:13px;color:var(--muted);white-space:nowrap;font-weight:600}
+.ep42-action{padding:14px 0;border-top:1px solid var(--line)}
+.ep42-action-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.ep42-action-text .smallhint{margin:4px 0;line-height:1.45}
+.ep42-action .btn{flex:none;min-height:44px}
+.ep42-panel>.btn{margin:6px 8px 0 0}
+.ep42-details>summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.ep42-details[open]>summary{margin-bottom:12px}
+#ep42Vocabulary{margin:9px 0 15px;padding:13px 16px}
+.ep42-vocab-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ep42-stat{background:var(--panel2);padding:12px 8px;border-radius:11px;display:grid;gap:4px;text-align:center}
+.ep42-stat strong{font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}
+.ep42-stat span{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){.ep42-action .btn,.ep42-choice{transition:background .16s,transform .16s}.ep42-action .btn:active,.ep42-choice:active{transform:scale(.97)}}
+@media(max-width:360px){#ep322LearningNav .ep322-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.ep42-stat span{font-size:11px}}

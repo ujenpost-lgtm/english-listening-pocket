@@ -13,20 +13,97 @@ let mode='learn', advanced=get(AK,false)===true;
 const buttons={};for(const [id,label] of [['learn','Вчити'],['repeat','Повторювати'],['stories','Історії']]){const b=B(label,()=>selectMode(id),'btn alt');buttons[id]=b;modes.append(b)}
 function paint(){const n=newCandidates().length,due=availableReview().length;counts.textContent=`Нові: ${n}  ·  До повторення: ${due}  ·  Вивчені: ${known().length}`;}
 function applyMode(){review.dataset.ep28Mode=mode;review.classList.toggle('ep28-simple',!advanced);D('wordsPane').dataset.ep28List=wordTab==='list'?'yes':'no';for(const [id,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(mode===id));paint();}
-function selectMode(id){if(id!=='stories')stopStory();mode=id;dueView=false;applyMode();if(id==='learn')renderLesson();if(id==='repeat')drawRepeat();if(id==='stories')drawStory();}
+function selectMode(id){if(id!=='stories')stopStory();mode=id;dueView=false;applyMode();if(id==='learn')renderLesson();if(id==='repeat')drawRepeat();if(id==='stories')drawStory();drawWordStats();}
 // Keep legacy components attached for course links, old progress and optional advanced mode.
 const switchRow=E('div','box');switchRow.append(E('strong','','Навчальний інтерфейс'),P('Основний режим: Вчити, Повторювати, Історії. Старі тренажери не видалені.'));
 const adv=E('input');adv.type='checkbox';adv.checked=advanced;const lab=E('label','ep28-check','');lab.append(adv,document.createTextNode(' Показувати додаткові інструменти'));switchRow.append(lab);adv.onchange=()=>{advanced=adv.checked;set(AK,advanced);applyMode()};D('settingsDialog').prepend(switchRow);
 // Explicit course/speaking navigation can still open a legacy panel without enabling all tools.
 const hub=D('ep21Hub');hub?.addEventListener('toggle',()=>{if(hub.open&&!advanced&&mode!=='legacy'){mode='legacy';applyMode()}});
 const speaking=D('ep25Speaking');const training=D('ep18TrainingDetails');if(window.EnglishPocket25?.openSpeaking){const open=window.EnglishPocket25.openSpeaking;window.EnglishPocket25.openSpeaking=function(...a){const r=open(...a);mode='speaking';applyMode();return r}}
-const prevLesson=renderLesson;renderLesson=function(...args){const r=prevLesson(...args);paint();if(!advanced&&mode==='learn'&&!dueView){for(const b of flow.querySelectorAll('button')){if(/^(Спочатку повторити|Повторити ·|Мої картки)/u.test(b.textContent.trim()))b.hidden=true;}const s=lessonForToday();if(s?.stage==='done'&&newCandidates().length){const x=B('Ще 5 нових фраз',()=>{lessonState=null;persistLesson();startLesson(5)});flow.append(x);} }return r};
+const prevLesson=renderLesson;renderLesson=function(...args){const r=prevLesson(...args);paint();if(!advanced&&mode==='learn'&&!dueView){for(const b of flow.querySelectorAll('button')){if(/^(Спочатку повторити|Повторити ·)/u.test(b.textContent.trim())){b.hidden=true;if(!flow.querySelector('.ep41-due-link')){const next=B('Спочатку повторити · '+availableReview().length,()=>selectMode('repeat'),'btn alt ep41-due-link');b.after(next)}}else if(/^Мої картки/u.test(b.textContent.trim()))b.hidden=true;}const s=lessonForToday();if(s?.stage==='done'&&newCandidates().length){const x=B('Ще 5 нових фраз',()=>{lessonState=null;persistLesson();startLesson(5)});flow.append(x);} }return r};
 const priorChoose=chooseWordTab;chooseWordTab=function(next){if(next==='list')stopStory();const r=priorChoose(next);D('wordsPane').dataset.ep28List=next==='list'?'yes':'no';if(next==='review'){applyMode();if(mode==='repeat')drawRepeat();if(mode==='stories')drawStory()}return r};
-// Repeat: fixed queue, due first, mixed only when not due. No new/unlearned cards.
-function makeTask(w,scheduled=false){const cue=ep201Context(w),g=window.EnglishPocket25?.grade(w);let kind='recall';if(!scheduled||Number(w.srs?.streak||0)>=2){const a=[['recall',g?.recall],['audio',g?.listening]].filter(([k])=>k!=='audio'||('speechSynthesis'in window));a.sort((x,y)=>((y[1]?.errors||0)*4-(y[1]?.independent||0))-((x[1]?.errors||0)*4-(x[1]?.independent||0)));kind=a[0]?.[0]||'recall';}return {id:w.id,text:w.text,meaning:w.meaning,example:cue.example||'',surface:cue.surface||w.text,masked:cue.masked||'',kind,scheduled,retry:false};}
-function newRepeat(){const due=availableReview().filter(w=>ep181Studied(w)),priority=[...due].sort((a,b)=>Number(a.srs.due||0)-Number(b.srs.due||0)||Number(b.srs.lapses||0)-Number(a.srs.lapses||0)||Number(ep202State(a).lastShownAt||0)-Number(ep202State(b).lastShownAt||0));const selected=priority.slice(0,6);const ids=new Set(selected.map(w=>w.id));if(selected.length<6)selected.push(...window.EnglishPocket24.pick(6-selected.length,null,known().filter(w=>!ids.has(w.id))));const stamp=Date.now();for(const w of selected)w.ep202Focus={...ep202State(w),lastShownAt:stamp};if(selected.length)saveWords();return {tasks:selected.map(w=>makeTask(w,due.some(x=>x.id===w.id))),index:0,results:[],retry:[],finished:false};}
-function scheduledResult(w,t,r){if(!w?.srs||!t.scheduled||t.retry||r.skipped)return;const now=Date.now(),pass=r.ok&&!r.assisted;const prev=w.srs;const floor=[1,3,7,14,30][Math.min(4,Math.max(0,Number(prev.streak)||0))];const interval=pass?Math.min(365,Math.max(floor,(Number(prev.interval)||0)*Math.max(1.3,Number(prev.ease)||2.4))):10/1440;w.srs={...prev,last:now,due:now+interval*86400000,interval,reps:(Number(prev.reps)||0)+1,streak:pass?(Number(prev.streak)||0)+1:0,lapses:(Number(prev.lapses)||0)+(pass?0:1),ease:pass?Number(prev.ease)||2.4:Math.max(1.3,(Number(prev.ease)||2.4)-.2)};saveWords();}
-function drawRepeat(){repeat.replaceChildren(E('h2','','Повторення'),P('Спочатку картки за розкладом, потім складні або давно не повторені. Помилки повертаються в кінці.'));let s=get(RK,null);if(!known().length){repeat.append(P('Спочатку вивчи кілька своїх карток.'),B('До навчання',()=>selectMode('learn')));return}if(!s||s.finished){if(s?.finished){const initial=s.results.filter(x=>!x.retry&&!x.skipped);repeat.append(E('strong','',`Самостійно: ${initial.filter(x=>x.ok&&!x.assisted).length} із ${initial.length}`),P('Результати збережено. Складні картки повернуться за розкладом.'));}repeat.append(B('Почати повторення · до 6 фраз',()=>{set(RK,newRepeat());drawRepeat()}));return}const t=window.EP321Core.reviewTask(s.tasks[s.index]),w=t&&words.find(x=>x.id===t.id&&ep181Studied(x)&&x.text===t.text);if(!t){s.finished=true;set(RK,s);drawRepeat();return}if(!w){s.index++;if(s.index>=s.tasks.length&&s.retry.length){s.tasks.push(...s.retry);s.retry=[]}set(RK,s);drawRepeat();return}repeat.append(E('div','ep28-progress',`Вправа ${s.index+1} / ${s.tasks.length}${t.retry?' · ще одна спроба':''}${t.scheduled?' · за розкладом':''}`));const host=E('div','ep24-task-inner');repeat.append(host);window.EnglishPocket24.renderTask(host,t,r=>{const current=get(RK,null);if(!current||current.index!==s.index||current.tasks[current.index]?.id!==t.id)return ()=>drawRepeat();scheduledResult(w,t,r);s.results.push({...r,id:t.id,retry:t.retry});if(!t.retry&&!r.skipped&&(!r.ok||r.assisted))s.retry.push({...t,retry:true,scheduled:false});s.index++;if(s.index>=s.tasks.length&&s.retry.length){s.tasks.push(...s.retry);s.retry=[]}if(s.index>=s.tasks.length)s.finished=true;set(RK,s);paint();return ()=>drawRepeat()});}
+// Smart review: strictly scheduled sessions and separately labelled voluntary practice.
+// The previous unfinished queue is retained and safely resumed rather than discarded.
+const RC=window.EP41Review;
+let reviewSize=12;
+function makeTask(w,scheduled=false,i=0){const c=ep201Context(w),s=RC.memory(w),g=window.EnglishPocket25?.grade(w);
+ let kind=EP42Core.chooseKind(w,!!c.masked,'speechSynthesis'in window,i);
+ return {id:w.id,text:w.text,meaning:w.meaning,example:c.example||'',surface:c.surface||w.text,masked:kind==='context'?c.masked:'',kind,scheduled,dueAt:Number(w.srs?.due)||0,retry:false};
+}
+function newRepeat(size=reviewSize,extra=false,ids=null){const now=Date.now(),pool=extra&&ids?words.filter(w=>ids.includes(w.id)):words,selected=RC.queue(pool,size,now,extra);return {v:41,id:uuid(),tasks:selected.map((w,i)=>makeTask(w,!extra,i)),index:0,results:[],retry:[],finished:false,extra,created:now}}
+function scheduledResult(w,t,r){if(!w?.srs||t.retry||r.skipped)return;const now=Date.now(),grade=r.grade||(!r.ok||r.assisted?1:3);
+ const next=RC.rate(w,grade,now,{scheduled:!!t.scheduled,dueAt:t.dueAt??w.srs.due,production:!!r.production});
+ if(next)w.srs=next;
+}
+function intervalLabel(due,now=Date.now()){const minutes=Math.max(1,Math.round((due-now)/60000));return minutes<60?minutes+' хв':minutes<1440?Math.round(minutes/60)+' год':Math.round(minutes/1440)+' дн.';}
+function taskView(host,t,w,commit){
+ const isReverse=t.kind==='reverse',audio=t.kind==='audio',context=t.kind==='context'||t.kind==='recall'&&!!t.masked,expected=context?t.surface:w.text,now=Date.now();
+ host.append(E('h3','',isReverse?'Пригадай значення':audio?'Послухай і запиши':context?'Віднови пропущену фразу':'Пригадай англійську фразу'));
+ if(audio){host.append(B('Прослухати',()=>speakEnglish(w.text),'btn alt'),P('Голос пристрою. Введи почуте англійською.'))}
+ else if(isReverse)host.append(E('div','ep41-cue',w.text));
+ else{if(context)host.append(E('div','ep41-cue',t.masked));host.append(P(w.meaning));if(!context)host.querySelector('.smallhint').classList.add('ep41-cue')}
+ const input=E('input','input ep41-answer');input.placeholder=isReverse?'Переклад або значення':'Відповідь англійською';input.autocomplete='off';input.autocapitalize='off';input.spellcheck=false;input.setAttribute('aria-label',input.placeholder);host.append(input);
+ const actions=E('div','row wrap'),feedback=E('div','ep41-feedback');feedback.setAttribute('aria-live','polite');host.append(actions,feedback);let revealed=false,done=false,hinted=false,typo=false;
+ const hint=B('Підказка',()=>{hinted=true;hint.disabled=true;feedback.textContent='Перші літери: '+expected.split(/\s+/).map(x=>x[0]+'…').join(' ')},'btn alt small');
+ function reveal(force=false){if(revealed||done)return;const val=clean(input.value);if(!force&&!val){feedback.textContent='Спочатку спробуй пригадати.';return}
+  let exact=false;
+  if(!isReverse&&!force){const result=EnglishPocket24.judge(val,{...t,kind:context?'recall':'audio',masked:context?t.masked:'',surface:expected},w);if(result==='typo'&&!typo){typo=true;feedback.textContent='Можлива описка. Перевір написання ще раз.';return}exact=result==='correct';}
+  revealed=true;input.disabled=true;actions.replaceChildren();feedback.replaceChildren(E('strong','',isReverse?'Звір значення самостійно':exact&&!hinted?'Правильно!':'Еталонна відповідь'),E('div','ep41-cue',isReverse?w.meaning:expected));
+  if(t.example)feedback.append(P(t.example));
+  if(isReverse)feedback.append(P('Допускаються інші правильні формулювання: оціни, чи самостійно пригадав значення.'));
+  const row=E('div','ep41-rating');const allowed=!force&&!hinted&&(isReverse||exact)?[1,2,3,4]:[1];
+  for(const [grade,label] of [[1,'Не згадав'],[2,'Важко'],[3,'Добре'],[4,'Легко']]){
+   const candidate=RC.rate(w,grade,now,{scheduled:t.scheduled,dueAt:t.dueAt??w.srs.due,retry:t.retry,production:!isReverse&&!audio&&exact&&!hinted});
+   const button=B('',()=>{if(done)return;done=true;row.querySelectorAll('button').forEach(b=>b.disabled=true);commit({grade,ok:grade>1,assisted:hinted||force,production:grade>1&&!isReverse&&!audio&&exact&&!hinted});},'btn '+(grade===1?'alt':''));
+   button.append(E('strong','',label),E('small','',t.retry?'Практика':!t.scheduled&&grade>1?'Без переносу':intervalLabel(candidate?.due||now)));
+   button.disabled=!allowed.includes(grade);row.append(button);
+  }feedback.append(row);
+ }
+ actions.append(B('Перевірити',()=>reveal(false),'btn'),B('Не пам’ятаю',()=>reveal(true),'btn ghost small'));if(!isReverse&&!audio)actions.append(hint);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();reveal(false)}})
+}
+function drawRepeat(){
+ repeat.replaceChildren(E('h2','','Розумне повторення'));let s=get(RK,null);
+ if(!known().length){repeat.append(P('Спочатку вивчи кілька карток із перекладом.'),B('До навчання',()=>selectMode('learn')));return}
+ if(!s||s.finished||!Array.isArray(s.tasks)){
+  const stats=RC.stats(words);const plan=E('div','ep41-review-plan');plan.append(E('strong','',stats.due?stats.due+' до повторення':'На зараз усе повторено'),P('Система планує повторення за міцністю пам’яті та складністю кожної фрази. Помилки повертаються наприкінці сесії та за розкладом.'));repeat.append(plan);
+  if(s?.finished){const initial=(s.results||[]).filter(x=>!x.retry&&!x.skipped);repeat.append(E('strong','',`Остання сесія: ${initial.filter(x=>x.ok&&!x.assisted).length} / ${initial.length} самостійно`));}
+  const size=E('select','input');size.setAttribute('aria-label','Кількість карток на сесію');for(const n of [6,12,20])size.add(new Option(n+' карток',String(n)));size.value=String(reviewSize);size.onchange=()=>reviewSize=Number(size.value);const start=B('Почати планове повторення',()=>{const n=newRepeat(reviewSize);if(n.tasks.length&&set(RK,n))drawRepeat()});start.disabled=!stats.due;repeat.append(size,start);
+  const extra=B('Додаткова практика · без переносу термінів',()=>{const n=newRepeat(reviewSize,true);if(n.tasks.length&&set(RK,n))drawRepeat()},'btn alt');extra.disabled=known().length<=stats.due;repeat.append(extra);
+  const d=E('details','ep41-forecast');d.append(E('summary','','Заплановано на 7 днів'));for(const x of RC.forecast(words)){const row=E('div','row between');row.append(E('span','',x.day.slice(5)),E('strong','',String(x.count)));d.append(row)}d.append(P('Без майбутніх нових карток та результатів ще не виконаних повторень.'));repeat.append(d);return;
+ }
+ s.id=s.id||uuid();s.results=Array.isArray(s.results)?s.results:[];s.retry=Array.isArray(s.retry)?s.retry:[];s.index=Math.max(0,Number(s.index)||0);
+ // Skip a removed/edited card without losing the rest of the session.
+ while(s.index<s.tasks.length&&!words.some(w=>w.id===s.tasks[s.index]?.id&&ep181Studied(w)&&w.text===s.tasks[s.index]?.text))s.index++;
+ if(s.index>=s.tasks.length&&s.retry.length){s.tasks.push(...s.retry);s.retry=[];set(RK,s);drawRepeat();return}
+ if(s.index>=s.tasks.length){s.finished=true;set(RK,s);drawRepeat();return}
+ const t=s.tasks[s.index],w=words.find(x=>x.id===t.id);if(!['recall','context','audio','reverse'].includes(t.kind))t.kind='recall';
+ if(t.kind==='audio'&&!('speechSynthesis'in window))t.kind='recall';
+ if(t.dueAt==null)t.dueAt=Number(w.srs.due)||0;set(RK,s);
+ const info=E('div','ep28-progress',`${s.index+1} / ${s.tasks.length} · ${t.retry?'Ще одна спроба':t.scheduled?'Планове повторення':'Додаткова практика'}`);
+ const prog=E('progress','ep31-bar');prog.max=s.tasks.length;prog.value=s.index;prog.setAttribute('aria-label','Прогрес повторення');repeat.append(info,prog);
+ const host=E('div','ep24-task-inner');repeat.append(host);
+ taskView(host,t,w,r=>{
+  const fresh=get(RK,null);if(!fresh||fresh.index!==s.index||fresh.tasks[fresh.index]?.id!==t.id)return;
+  const now=Date.now(),event=(fresh.id||('legacy-'+(fresh.created||'queue')))+':'+fresh.index+':'+t.id;
+  if(w.srs.fsrs41?.lastEvent!==event){scheduledResult(w,t,r);if(!t.retry&&w.srs.fsrs41)w.srs.fsrs41.lastEvent=event;}else r=w.srs.fsrs41.lastResult||r;
+  if(!t.retry&&w.srs.fsrs41)w.srs.fsrs41.lastResult={...r};
+  EP42Core.recordCard(w,t,r,now,event);
+  // Persist the card first; the session cursor only advances after that succeeds.
+  if(!putLS(K.words,words)){toast('Не вдалося зберегти відповідь. Відкрий повторення знову.');return}
+  if(!t.retry){ep17Recall(w,r.ok&&!r.assisted,r.production?'review41-production':'review41-self');trackPractice(r.ok&&!r.assisted,'srs');}
+  fresh.results=(fresh.results||[]).concat({...r,id:t.id,retry:!!t.retry,at:now});
+  fresh.retry=fresh.retry||[];if(!t.retry&&(!r.ok||r.assisted))fresh.retry.push({...makeTask(w,false,0),kind:'recall',masked:'',retry:true,scheduled:false});
+  fresh.index++;if(fresh.index>=fresh.tasks.length&&fresh.retry.length){fresh.tasks.push(...fresh.retry);fresh.retry=[]}if(fresh.index>=fresh.tasks.length)fresh.finished=true;
+  if(!set(RK,fresh)){toast('Картку збережено, але чергу не вдалося оновити.');return}
+  saveWords();paint();drawRepeat();
+ });
+}
+// Legacy flashcard screen (advanced mode) shares the due-only scheduler.
+rateReview=function(grade){const w=words.find(x=>x.id===currentReviewId);if(!w||!answerVisible||!RC.studied(w))return;const now=Date.now(),due=Number(w.srs.due)||0;
+ w.srs=RC.rate(w,grade+1,now,{scheduled:due<=now,dueAt:due,production:false})||w.srs;
+ ep17Recall(w,grade>0,'srs');trackPractice(grade>0,'srs');currentReviewId=null;answerVisible=false;saveWords();drawReview();
+};
 // Story generator: authored coherent templates, not randomly concatenated sentences.
 // Variants vary characters, places and activities consistently, including answer keys.
 const scenarios=[
@@ -92,5 +169,5 @@ const priorLookup=readerLookup;readerLookup=function(...a){permission.hidden=tru
 D('trayClose').addEventListener('click',()=>permission.hidden=true);D('ep181Translate').textContent='Онлайн';D('traySave').textContent='У словник';const memory=[...D('translationTray').querySelectorAll('button')].find(b=>b.textContent.includes('Запам’ятати переклад'));if(memory)D('translationTray').querySelector('.ep28-translate-more')?.append(memory);
 const prior=applySettings;applySettings=function(...args){const r=prior(...args);D('bookview').dataset.ep28Paper=settings.theme;return r};D('bookview').dataset.ep28Paper=settings.theme;
 const foot=document.querySelector('.app>footer');if(foot)foot.textContent='English Pocket 30.0.0 · Warm Paper · A2+ → B1 · Дані на цьому пристрої';
-applyMode();window.EP28={get mode(){return mode},selectMode,newRepeat,storyPool,nextStory,makeTask,scheduledResult,drawRepeat,drawStory};
+applyMode();window.EP28={get mode(){return mode},selectMode,newRepeat,startSmart:(size,extra=false,ids=null)=>{const old=get(RK,null);if(!old||old.finished||!Array.isArray(old.tasks)){const due=RC.stats(words).due;const plan=newRepeat(size,extra&&!due,ids);if(plan.tasks.length)set(RK,plan)}selectMode("repeat")},storyPool,nextStory,makeTask,scheduledResult,drawRepeat,drawStory};
 })();

@@ -18,14 +18,11 @@
  const status=(area,text)=>{area.textContent=text;area.setAttribute('role','status')};
  const readDate=ts=>ts?new Date(ts).toLocaleDateString('uk-UA'):'ще немає';
 
- // Warm Paper is the default only on first upgrade; user choice persists on this device.
- let theme=EPStore.getItem(key+'theme')||'paper';
- const setTheme=(value)=>{theme=value==='night'?'night':'paper';document.documentElement.dataset.ep27Theme=theme;EPStore.setItem(key+'theme',theme);if(themeButton)themeButton.textContent=theme==='paper'?'◐ Перейти в нічний режим':'☀ Світлий режим';
-  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='paper'?'#f5eee2':'#1b2423';};
- let themeButton=null;
- const settings=D('settingsDialog');if(settings){const themeRow=make('div','box ep27-theme-box');themeRow.append(make('strong','','Оформлення · Warm Paper Illustrated'),P('Тепла паперова палітра або нічний режим.'));
- themeButton=B('◐ Перейти в нічний режим',()=>setTheme(theme==='paper'?'night':'paper'),'btn alt');themeRow.append(themeButton);
- const oldAppearance=settings.querySelector('.ep22-preferences');if(oldAppearance)oldAppearance.after(themeRow);else settings.prepend(themeRow)}setTheme(theme);
+ // Nordic Blue is the new default; the previous night preference is retained.
+ let theme=EPStore.getItem('elp-42-theme')||(EPStore.getItem(key+'theme')==='night'?'night':'nordic');
+ let themeSelect=null;
+ const setTheme=value=>{theme=['nordic','paper','night'].includes(value)?value:'nordic';document.documentElement.dataset.ep42Theme=theme;document.documentElement.dataset.ep27Theme=theme==='night'?'night':'paper';EPStore.setItem('elp-42-theme',theme);EPStore.setItem(key+'theme',theme==='night'?'night':'paper');if(themeSelect)themeSelect.value=theme;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='night'?'#1b2423':theme==='paper'?'#f5eee2':'#f2f6fb';};
+ const settings=D('settingsDialog');if(settings){const row=make('div','box ep27-theme-box');row.append(make('strong','','Оформлення'));themeSelect=make('select','input');themeSelect.setAttribute('aria-label','Тема оформлення');for(const [v,l] of [['nordic','Nordic Blue'],['paper','Warm Paper'],['night','Нічний режим']])themeSelect.add(new Option(l,v));themeSelect.onchange=()=>setTheme(themeSelect.value);row.append(themeSelect);settings.prepend(row)}setTheme(theme);
  const brandMark=document.querySelector('.brand-mark');if(brandMark){brandMark.textContent='✦';brandMark.setAttribute('aria-label','English Pocket')}
  const subtitle=document.querySelector('.brand .subtitle');if(subtitle)subtitle.textContent='Your English, your story.';
  const tabIcons={read:'▤',words:'✳',watch:'▷'},tabLabels={read:'Читати',words:'Слова',watch:'Відео'};

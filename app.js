@@ -181,7 +181,7 @@ function drawPractice(){
 
 // Same IndexedDB book store as v11/12: existing books and positions are kept.
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(EPProfiles.dbName('english-pocket-library'),1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('books'))req.result.createObjectStore('books',{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-async function dbOp(mode,cb){const db=await openDB();return new Promise((resolve,reject)=>{let tx=db.transaction('books',mode),req=cb(tx.objectStore('books'));req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close();tx.onerror=()=>reject(tx.error)})}
+async function dbOp(mode,cb){const db=await openDB();return new Promise((resolve,reject)=>{let tx=db.transaction('books',mode),req=cb(tx.objectStore('books'));let result;req.onsuccess=()=>{result=req.result};req.onerror=()=>reject(req.error);tx.oncomplete=()=>{db.close();resolve(result)};tx.onerror=()=>{db.close();reject(tx.error)};tx.onabort=()=>{db.close();reject(tx.error||Error('Транзакцію перервано'))}})}
 const dbList=()=>dbOp('readonly',st=>st.getAll());const dbGet=id=>dbOp('readonly',st=>st.get(id));const dbPut=b=>dbOp('readwrite',st=>st.put(b));const dbDelete=id=>dbOp('readwrite',st=>st.delete(id));
 function plainHtml(input){let doc=new DOMParser().parseFromString(input,'text/html');doc.querySelectorAll('script,style,iframe,svg,noscript,nav,footer,form').forEach(x=>x.remove());let ps=[...doc.body.querySelectorAll('h1,h2,h3,h4,p,li,blockquote,pre')].filter(x=>!x.parentElement.closest('p,li,blockquote,pre'));const vals=ps.map(x=>clean(x.textContent)).filter(Boolean);return vals.length?vals:[clean(doc.body.textContent)].filter(Boolean)}
 function textChapters(s){let paras=s.replace(/\r\n?/g,'\n').split(/\n\s*\n/).flatMap(p=>p.length>4000?(p.match(/[\s\S]{1,1800}(?:\s|$)/g)||[p]):[p]).map(clean).filter(Boolean);if(!paras.length)throw Error('У файлі немає тексту');let out=[];for(let i=0;i<paras.length;i+=60)out.push({title:'Частина '+(out.length+1),paragraphs:paras.slice(i,i+60)});return out}
@@ -199,7 +199,13 @@ function unzipBytes(zip,path,limit=7*1024*1024){
 }
 async function unzipText(zip,path){return new TextDecoder('utf-8').decode(unzipBytes(zip,path));}
 
-function resolveZip(base,relative){let f=decodeURIComponent(relative.split('#')[0].split('?')[0]);if(f.startsWith('/'))return f.slice(1);const out=[];for(const seg of (base.split('/').slice(0,-1).join('/')+'/'+f).split('/')){if(seg==='..')out.pop();else if(seg&&seg!=='.')out.push(seg)}return out.join('/')}
+function resolveZip(base,relative){
+ let f=String(relative||'').split('#')[0].split('?')[0];try{f=decodeURIComponent(f)}catch{}
+ if(f.startsWith('/'))return f.slice(1);const out=[];for(const seg of (base.split('/').slice(0,-1).join('/')+'/'+f).split('/')){if(seg==='..')out.pop();else if(seg&&seg!=='.')out.push(seg)}return out.join('/')
+}
+function zipPath(zip,base,href){const raw=String(href||'').split('#')[0].split('?')[0],resolved=resolveZip(base,raw);if(zip.map.has(resolved))return resolved;
+ const exact=(base.split('/').slice(0,-1).join('/')+'/'+raw).replace(/^\//,'');return zip.map.has(exact)?exact:resolved}
+function xmlNodes(doc,name){return [...doc.getElementsByTagNameNS('*',name)]}
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const imageMime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp'};
 function imageData(zip,path){
@@ -220,7 +226,7 @@ async function sanitizedRichHtml(markup,zip=null,path=''){
   if(tag==='img'){
    let src=n.getAttribute('src')||n.getAttribute('xlink:href')||'';
    if(!zip||!src||/^https?:|^data:/i.test(src))return '';
-   try{let file=resolveZip(path,src);if(!imageCache.has(file))imageCache.set(file,imageData(zip,file));
+   try{let file=zipPath(zip,path,src);if(!imageCache.has(file))imageCache.set(file,imageData(zip,file));
     let data=imageCache.get(file);if(!data||budget+data.length>11*1024*1024)return '';budget+=data.length;
     return '<img loading="lazy" alt="Ілюстрація з книги" src="'+data+'">';
    }catch{return ''}
@@ -236,16 +242,16 @@ async function sanitizedRichHtml(markup,zip=null,path=''){
 async function epubChapters(buffer){
  const zip=zipEntries(buffer);
  const container=new DOMParser().parseFromString(await unzipText(zip,'META-INF/container.xml'),'application/xml');
- const root=container.querySelector('rootfile');if(!root)throw Error('EPUB: відсутній container.xml');
- const opfPath=root.getAttribute('full-path');
+ const root=xmlNodes(container,'rootfile')[0];if(!root)throw Error('EPUB: відсутній container.xml');
+ const opfPath=zipPath(zip,'',root.getAttribute('full-path'));
  const opf=new DOMParser().parseFromString(await unzipText(zip,opfPath),'application/xml');
- const manifest=new Map();opf.querySelectorAll('manifest > item').forEach(n=>manifest.set(n.getAttribute('id'),{href:n.getAttribute('href'),properties:n.getAttribute('properties')||'',media:n.getAttribute('media-type')||''}));
- const spine=[...opf.querySelectorAll('spine > itemref')],chapters=[];if(spine.length>2000)throw Error('EPUB: забагато розділів');
+ const manifest=new Map();xmlNodes(opf,'item').filter(n=>n.parentNode?.localName==='manifest').forEach(n=>manifest.set(n.getAttribute('id'),{href:n.getAttribute('href'),properties:n.getAttribute('properties')||'',media:n.getAttribute('media-type')||''}));
+ const spine=xmlNodes(opf,'itemref').filter(n=>n.parentNode?.localName==='spine'),chapters=[];if(spine.length>2000)throw Error('EPUB: забагато розділів');
  let coverEntry=[...manifest.values()].find(n=>n.properties.includes('cover-image'))||[...manifest.values()].find(n=>/cover/i.test(n.href)&&/image\//.test(n.media));
- let cover='';if(coverEntry)try{cover=imageData(zip,resolveZip(opfPath,coverEntry.href))||''}catch{}
+ let cover='';if(coverEntry)try{cover=imageData(zip,zipPath(zip,opfPath,coverEntry.href))||''}catch{}
  for(const ref of spine){
   const item=manifest.get(ref.getAttribute('idref'));if(!item)continue;
-  const path=resolveZip(opfPath,item.href);if(!/\.(xhtml|html|htm)$/i.test(path))continue;
+  const path=zipPath(zip,opfPath,item.href);if(!/\.(xhtml|html|htm)$/i.test(path)&&!/(?:application\/xhtml\+xml|text\/html)/i.test(item.media))continue;
   const markup=await unzipText(zip,path),paras=plainHtml(markup);
   if(paras.length){
    const html=new DOMParser().parseFromString(markup,'text/html');
@@ -259,11 +265,11 @@ async function epubChapters(buffer){
 }
 
 let book=null,chapter=0,page=0,chapterPages=1,rememberTimer=null,settings=parseLS(K.reader,{font:19,theme:'paper',line:1.75,margin:20,family:'serif'}),readerResizeTimer=null;
-let savedBookId=parseLS(K.lastBook,null);if(settings.theme==='sepia')settings.theme='paper';if(!['paper','dark','light'].includes(settings.theme))settings.theme='paper';settings.font=Math.min(32,Math.max(15,Number(settings.font)||19));settings.line=Number(settings.line)||1.75;settings.margin=Number(settings.margin)||20;settings.family=settings.family||'system';
+let savedBookId=parseLS(K.lastBook,null);if(settings.theme==='sepia')settings.theme='paper';if(!['paper','dark','light'].includes(settings.theme))settings.theme='paper';settings.font=Math.min(32,Math.max(15,Number(settings.font)||19));settings.line=Number(settings.line)||1.75;settings.margin=Math.max(8,Math.min(40,Number(settings.margin)||20));settings.layout=settings.layout==='pages'?'pages':'scroll';settings.family=settings.family||'system';
 $('bookFile').onchange=async e=>{let f=e.target.files?.[0];if(!f)return;try{toast('Імпортую книгу…');if(f.size>35*1024*1024)throw Error('Файл більший за 35 МБ');const ext=f.name.split('.').pop().toLowerCase();let chapters;if(ext==='epub')chapters=await epubChapters(await f.arrayBuffer());else if(['htm','html'].includes(ext)){const html=await f.text();chapters=[{title:'Текст',paragraphs:plainHtml(html),rich:await sanitizedRichHtml(html)}]}else if(ext==='txt')chapters=textChapters(await f.text());else throw Error('Потрібен EPUB, TXT або HTML');const data={id:uuid(),title:f.name.replace(/\.[^.]+$/,''),chapters,position:{chapter:0,page:0,fraction:0,scroll:0},cover:chapters.cover||'',bookmarks:[],created:Date.now()};await dbPut(data);openBook(data);toast('Книгу додано')}catch(err){toast('Помилка: '+err.message)}finally{e.target.value=''}};
 $('bookSearch').oninput=()=>drawShelf();
 $('continueReading').onclick=async()=>{if(savedBookId){const b=await dbGet(savedBookId);if(b)openBook(b)}};
-function fractionOf(b){const c=Math.max(0,Number(b?.position?.chapter)||0),f=Number(b?.position?.fraction)||0,n=b?.chapters?.length||1;return Math.min(100,Math.floor((c+Math.min(1,Math.max(0,f)))/n*100))}
+function fractionOf(b){const c=Math.max(0,Number(b?.position?.chapter)||0),n=b?.chapters?.length||1,pos=b?.position||{},f=Number(pos.fraction)||0,pages=Number(pos.pages)||0;const within=pages>0?Math.min(1,(1+Math.max(0,Math.min(1,f))*(pages-1))/pages):Math.min(1,Math.max(0,f));return Math.min(100,Math.floor((c+within)/n*100))}
 async function drawShelf(){
  const list=$('booksList');try{
   const all=(await dbList()).sort((a,b)=>(b.readAt||b.created||0)-(a.readAt||a.created||0));
@@ -285,18 +291,20 @@ async function drawShelf(){
  }catch(e){list.replaceChildren(node('div','empty','Не вдалося відкрити бібліотеку: '+e.message))}
 }
 async function openBook(b){
- if(!b)return;book=b;
+ if(!b)return;if(!Array.isArray(b.chapters)||!b.chapters.length){toast('У книзі немає збережених розділів. Імпортуй оригінальний файл повторно.');return}clearTimeout(rememberTimer);book=b;
  chapter=Math.max(0,Math.min(book.chapters.length-1,Number(b.position?.chapter)||0));
  page=Math.max(0,Number(b.position?.page??Math.floor((Number(b.position?.scroll)||0)/460))||0);
  savedBookId=b.id;putLS(K.lastBook,b.id);
  show('libraryView',false);show('bookview');document.body.classList.add('book-reading');$('bookTitle').textContent=b.title;
  $('chapterPicker').replaceChildren();book.chapters.forEach((c,i)=>$('chapterPicker').add(new Option(c.title||'Розділ '+(i+1),String(i))));
- applySettings();renderChapter(page,Number(b.position?.fraction));nav('read');
+ nav('read');applySettings();renderChapter(page,b.position?.fraction==null?null:Number(b.position.fraction));
 }
 
 $('backToLibrary').onclick=()=>{rememberPage();document.body.classList.remove('book-reading','reader-focus');show('libraryView');show('bookview',false);drawShelf()};
 function applySettings(){
  $('pageWindow').className='page-window reader-fit theme-'+settings.theme;
+ $('pageText').dataset.layout=settings.layout;
+ $('readerLayoutToggle').textContent=settings.layout==='scroll'?'Режим: прокрутка':'Режим: сторінки';
  $('pageText').style.fontSize=settings.font+'px';
  $('pageText').style.lineHeight=String(settings.line);
  $('pageText').style.padding=`${settings.margin}px`;
@@ -330,8 +338,8 @@ function highlightWords(){
 }
 function renderChapter(wanted=0,fraction=null){
  if(!book)return;chapter=Math.max(0,Math.min(chapter,book.chapters.length-1));$('chapterPicker').value=String(chapter);
- const area=$('pageText');area.replaceChildren();const current=book.chapters[chapter];
- if(current.rich){const doc=new DOMParser().parseFromString(current.rich,'text/html');
+ const area=$('pageText');readerMoving=true;area.replaceChildren();area.scrollTop=0;area.scrollLeft=0;const current=book.chapters[chapter]||{};
+ if(typeof current.rich==='string'&&current.rich.trim()){const doc=new DOMParser().parseFromString(current.rich,'text/html');
   // The EPUB HTML is sanitized at import; keep only safe markup and embedded raster images.
   doc.querySelectorAll('script,style,iframe,object,embed,svg,form,canvas,audio,video,meta,link').forEach(n=>n.remove());
   const safeTags=new Set(['P','H1','H2','H3','H4','BLOCKQUOTE','EM','STRONG','B','I','U','SUP','SUB','SMALL','SPAN','BR','UL','OL','LI','PRE','CODE','DIV','IMG']);
@@ -341,26 +349,31 @@ function renderChapter(wanted=0,fraction=null){
    el.removeAttribute(attr.name);
   }});
   area.append(...[...doc.body.childNodes].map(n=>document.importNode(n,true)));
- }else for(const paragraph of current.paragraphs){area.append(node('p','',paragraph))}
+ }
+ if(!area.textContent.trim()){area.replaceChildren();for(const paragraph of (Array.isArray(current.paragraphs)?current.paragraphs:[])){if(clean(paragraph))area.append(node('p','',String(paragraph)))}}
+ if(!area.textContent.trim()){const p=node('p','ep41-reader-empty','У цьому розділі немає збереженого тексту. Вибери інший розділ або повторно імпортуй оригінальний файл.');p.setAttribute('role','status');area.append(p)}
  highlightWords();
- requestAnimationFrame(()=>layoutPages(wanted,fraction));
+ const stamp=++readerLayoutToken;requestAnimationFrame(()=>{if(stamp===readerLayoutToken)layoutPages(wanted,fraction)});
 }
-function layoutPages(wanted=page,fraction=null){
- if(!book)return;const area=$('pageText');let width=area.clientWidth;
- if(width<20){requestAnimationFrame(()=>layoutPages(wanted,fraction));return}
- const innerWidth=Math.max(30,width-settings.margin*2);
- area.style.columnWidth=innerWidth+'px';area.style.columnGap=(settings.margin*2)+'px';
- const advance=innerWidth+settings.margin*2;
- chapterPages=Math.max(1,Math.round(area.scrollWidth/advance));
+let readerLayoutToken=0,readerLayoutTimer=null,readerMoving=false;
+function readerAxis(){const a=$('pageText');return settings.layout==='pages'?{step:Math.max(1,a.clientWidth),extent:Math.max(0,a.scrollWidth-a.clientWidth),position:a.scrollLeft}:{step:Math.max(1,a.clientHeight-32),extent:Math.max(0,a.scrollHeight-a.clientHeight),position:a.scrollTop}}
+function readerLabels(){const n=Math.max(1,book.chapters.length);$('pageCount').textContent=(page+1)+' / '+chapterPages;
+ const percent=Math.min(100,Math.round((chapter+(page+1)/chapterPages)/n*100));$('readerProgress').textContent=percent+'% · розділ '+(chapter+1)+'/'+n;$('readerProgressBar').style.width=percent+'%';$('pagePrev').disabled=page===0&&chapter===0;$('pageNext').disabled=page===chapterPages-1&&chapter===n-1;
+}
+function layoutPages(wanted=page,fraction=null,attempt=0){
+ if(!book||$('bookview').hidden)return;const area=$('pageText'),frame=$('pageWindow'),rect=frame.getBoundingClientRect();
+ if(rect.width<20||rect.height<20){if(attempt<8){const stamp=readerLayoutToken;clearTimeout(readerLayoutTimer);readerLayoutTimer=setTimeout(()=>{if(stamp===readerLayoutToken)layoutPages(wanted,fraction,attempt+1)},50)}return}
+ // Explicit viewport height avoids multicol/flex percentage-height failures on mobile.
+ area.style.width='100%';area.style.height=Math.floor(rect.height)+'px';area.dataset.layout=settings.layout;
+ if(settings.layout==='pages'){const innerWidth=Math.max(30,area.clientWidth-settings.margin*2);area.style.columnWidth=innerWidth+'px';area.style.columnGap=(settings.margin*2)+'px';}else{area.style.columnWidth='auto';area.style.columnGap='normal';area.scrollLeft=0}
+ const axis=readerAxis();chapterPages=Math.max(1,Math.ceil((axis.extent-2)/axis.step)+1);
  page=fraction!==null&&Number.isFinite(fraction)?Math.round(Math.min(1,Math.max(0,fraction))*(chapterPages-1)):Math.min(chapterPages-1,Math.max(0,wanted));
- area.scrollLeft=page*advance;
- $('pageCount').textContent=(page+1)+' / '+chapterPages;
- const percent=Math.min(100,Math.round((chapter+(page+1)/chapterPages)/book.chapters.length*100));
- $('readerProgress').textContent=`${percent}% · розділ ${chapter+1}/${book.chapters.length}`;
- $('readerProgressBar').style.width=percent+'%';
- $('pagePrev').disabled=page===0&&chapter===0;$('pageNext').disabled=page===chapterPages-1&&chapter===book.chapters.length-1;
+ const pos=fraction!==null&&Number.isFinite(fraction)&&settings.layout==='scroll'?Math.max(0,Math.min(axis.extent,Math.round(fraction*axis.extent))):Math.min(axis.extent,page*axis.step);readerMoving=true;if(settings.layout==='pages')area.scrollLeft=pos;else area.scrollTop=pos;
+ readerLabels();requestAnimationFrame(()=>{readerMoving=false});
 }
-function rememberPage(){if(!book)return;book.position={chapter,page,fraction:chapterPages<2?0:page/(chapterPages-1),scroll:0};book.readAt=Date.now();dbPut(book).catch(()=>toast('Не вдалося зберегти позицію'))}
+$('pageText').addEventListener('scroll',()=>{if(readerMoving||!book||$('bookview').hidden||settings.layout==='pages')return;const a=readerAxis();chapterPages=Math.max(1,Math.ceil((a.extent-2)/a.step)+1);page=a.position>=a.extent-3?chapterPages-1:Math.min(chapterPages-1,Math.max(0,Math.round(a.position/a.step)));readerLabels();laterRemember()},{passive:true});
+$('pageText').addEventListener('load',e=>{if(e.target.tagName==='IMG'&&book&&!$('bookview').hidden){const a=readerAxis();layoutPages(page,settings.layout==='scroll'&&a.extent?a.position/a.extent:null)}},true);
+function rememberPage(){if(!book||$('bookview').hidden)return;const a=readerAxis();book.position={chapter,page,pages:chapterPages,fraction:a.extent>0?Math.max(0,Math.min(1,a.position/a.extent)):0,scroll:settings.layout==='scroll'?a.position:0};book.readAt=Date.now();dbPut(book).catch(()=>toast('Не вдалося зберегти позицію'))}
 function laterRemember(){clearTimeout(rememberTimer);rememberTimer=setTimeout(rememberPage,350)}
 function turn(direction){
  if(!book)return;
@@ -371,6 +384,7 @@ function turn(direction){
 $('pagePrev').onclick=()=>turn(-1);$('pageNext').onclick=()=>turn(1);
 $('chapterPicker').onchange=e=>{chapter=Number(e.target.value);page=0;renderChapter(0);laterRemember()};
 for(const [id,delta] of [['fontMinus',-1],['fontPlus',1]])$(id).onclick=()=>{const frac=chapterPages<=1?0:page/(chapterPages-1);settings.font=Math.max(15,Math.min(32,settings.font+delta));applySettings();renderChapter(0,frac)};
+$('readerLayoutToggle').onclick=()=>{if(!book)return;const a=readerAxis(),fraction=a.extent?a.position/a.extent:0;settings.layout=settings.layout==='scroll'?'pages':'scroll';applySettings();renderChapter(0,fraction)};
 $('themeToggle').onclick=()=>{const next={paper:'dark',dark:'light',light:'paper'};settings.theme=next[settings.theme];applySettings()};
 window.addEventListener('resize',()=>{clearTimeout(readerResizeTimer);readerResizeTimer=setTimeout(()=>{if(book&&!$('bookview').hidden){const frac=chapterPages<=1?0:page/(chapterPages-1);renderChapter(0,frac)}},180)});
 const area=$('pageText');let touch=null,swipedAt=0;

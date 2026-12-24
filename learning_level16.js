@@ -34,6 +34,7 @@ function l16Complete(){
   const passed=!!s.testResults[id],trouble=s.firstTestResults[id]===false||s.practiceResults[id]===false;
   const interval=passed?(trouble?0.25:1):10/1440;
   w.srs={step:passed?1:0,streak:passed?1:0,interval,due:now+interval*DAY,last:now,ease:passed?(trouble?2.1:2.4):2.0,reps:1,lapses:passed?0:1};
+  w.srs=EP41Review.initial(w,passed&&!trouble?3:passed?2:1,now);if(s.firstTestResults[id]!==true)w.srs.fsrs41.productionDays=[];
  }
  const prev=taughtToday();putLS(LEVEL16_KEY,{day:dateKey(),completed:(prev.day===dateKey()?Number(prev.completed)||0:0)+s.ids.length});
  saveWords();l16Store();

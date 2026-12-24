@@ -79,12 +79,8 @@ $('ep17ParagraphMode').onclick=()=>{EP17.paragraphMode=!EP17.paragraphMode;$('ep
 $('pageText').addEventListener('click',e=>{if(!EP17.paragraphMode||!book||Date.now()-swipedAt<450)return;const para=e.target.closest('p,li,blockquote,h1,h2,h3,h4');if(!para)return;e.preventDefault();e.stopImmediatePropagation();const s=clean(para.textContent);speakEnglish(s);},true);
 // Natural voice playback of the selected content remains available in the reader bottom sheet.
 // For remembered words, require successful recall on separate calendar days.
-function ep17Recall(w,success,kind){if(!w)return;const log=Array.isArray(w.recallHistory)?w.recallHistory:[];log.push({day:dateKey(),ok:!!success,kind});w.recallHistory=log.slice(-45)}
-function ep17Mastery(w){if(!w.srs)return 'new';const hist=w.recallHistory;if(!hist?.length)return Number(w.srs.interval)>=21&&Number(w.srs.streak)>=5?'mastered':'learning';
- const good=hist.filter(x=>x.ok),dates=[...new Set(good.map(x=>x.day))].sort();const first=dates[0],last=dates[dates.length-1];const span=first&&last?(new Date(last+'T12:00:00')-new Date(first+'T12:00:00'))/DAY:0;
- const lastFail=hist.map((x,i)=>!x.ok?i:-1).reduce((a,b)=>Math.max(a,b),-1),goodAfter=hist.slice(lastFail+1).filter(x=>x.ok),daysAfter=new Set(goodAfter.map(x=>x.day));
- return dates.length>=3&&span>=4&&daysAfter.size>=2&&good.some(x=>['test','srs'].includes(x.kind))?'mastered':'learning'
-}
+function ep17Recall(w,success,kind){if(!w)return;if(!success&&w.srs?.fsrs41){w.srs.fsrs41.successDays=[];w.srs.fsrs41.productionDays=[];}const log=Array.isArray(w.recallHistory)?w.recallHistory:[];log.push({day:dateKey(),ok:!!success,kind});w.recallHistory=log.slice(-45)}
+function ep17Mastery(w){return EP41Review.status(w)}
 // Reuse the existing list layout and styling; update only state labels according to measured recall.
 function ep17AddMasteryBadges(){for(const item of $('wordsList').querySelectorAll('.worditem')){const en=item.querySelector('.wordtext')?.textContent?.replace(/^☆\s*/,'');const w=wordMatch(en);if(!w)continue;const pill=item.querySelector('.pill');if(pill){const old=mastery(w),next=ep17Mastery(w);if(old!==next)pill.textContent=pill.textContent.replace(old==='mastered'?'Засвоєна':old==='learning'?'Вивчаю':'Нова',next==='mastered'?'Засвоєна':next==='learning'?'Вивчаю':'Нова')}}}
 const ep17ListBase=drawWordList;

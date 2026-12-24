@@ -26,7 +26,7 @@ ep18UpdateFocus=function(){const count=ep181StudiedCards().length;const label=$(
 // Reset keeps the card, source, notes and books. It intentionally clears learning history.
 function ep181ResetWords(items){
  const ids=new Set(items.map(w=>w.id));
- for(const w of items){delete w.srs;delete w.recallHistory;delete w.ep18Train;delete w.ep18Seen;delete w.ep18LastSeen;delete w.ep181Ready;}
+ for(const w of items){delete w.srs;delete w.ep42Evidence;delete w.recallHistory;delete w.ep18Train;delete w.ep18Seen;delete w.ep18LastSeen;delete w.ep181Ready;}
  if(lessonState&&lessonState.ids.some(id=>ids.has(id))){lessonState=null;persistLesson()}
  dueView=false;currentReviewId=null;currentPracticeId=null;ep18Active=0;
  saveWords();drawWords();ep18UpdateFocus();EP181.dialog=null;$('ep18DialogueBody').replaceChildren();ep181FillScenarioSelect();
