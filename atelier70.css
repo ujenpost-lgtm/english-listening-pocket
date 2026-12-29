@@ -151,12 +151,42 @@ html[data-a70] body[data-a70-tab="grammar"]:has(#ep322LearningNav[hidden]+#ep42P
 html[data-a70] body[data-a70-tab="grammar"]:has(#ep322LearningNav[hidden]+#ep42Plan.ep43-running) :is(.a70-header,.a70-dock,.app>footer){display:none!important}
 html[data-a70] .ep43-transition{max-width:700px;margin:30px auto!important;border-radius:25px!important;background:var(--panel)!important;padding:30px!important}
 @media(min-width:760px){.a70-dashboard-grid{grid-template-columns:minmax(0,2.1fr) minmax(220px,1fr);gap:22px}.a70-hero{grid-template-columns:1fr 1fr;min-height:330px}.a70-hero-photo{grid-row:auto;height:100%;min-height:330px}.a70-hero-copy{padding:clamp(23px,4vw,42px);justify-content:center}.a70-area-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.a70-area{grid-template-rows:90px auto auto}.a70-lesson-layout{grid-template-columns:minmax(220px,1fr) minmax(0,1.2fr)}.a70-studio-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.a70-material,.a70-question{margin-top:0!important}.a70-grammar-task,.a70-recall-task,.a70-flashcard{max-width:760px;margin-inline:auto!important}}
-@media(max-width:1040px){html[data-a70] .a70-header .nav{display:none!important}html[data-a70] .a70-dock{position:fixed;display:flex!important;justify-content:space-around;bottom:max(9px,env(safe-area-inset-bottom));left:12px;right:12px;width:auto!important;max-width:620px;margin:0 auto!important;background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:0 10px 40px #162a5425!important;border-radius:24px!important;padding:7px!important;z-index:50}
- html[data-a70] .a70-dock button{flex:1;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px!important;padding:7px 2px!important;min-height:57px;border:0!important;border-radius:17px!important;color:var(--muted)!important;background:transparent!important;min-width:0}
- html[data-a70] .a70-dock button.active{background:var(--ep52-selected)!important;color:var(--bright)!important}
- .a70-dock svg{height:22px;width:22px;background:none!important}.a70-dock .a70-nav-label{font-size:10px;white-space:nowrap;font-weight:650}
+/* 70.1 — mobile dock is isolated from old .bottom button span icon typography. */
+@media(max-width:1040px){
+ html[data-a70] .a70-header .nav{display:none!important}
+ html[data-a70] body:not(.book-reading) .app{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+ html[data-a70]{scroll-padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+ html[data-a70] nav.bottom.a70-dock{
+  position:fixed;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px!important;
+  align-items:stretch;justify-content:stretch;bottom:calc(8px + env(safe-area-inset-bottom,0px));
+  left:clamp(6px,2.5vw,12px);right:clamp(6px,2.5vw,12px);width:auto!important;max-width:620px;
+  margin:0 auto!important;background:var(--panel)!important;border:1px solid var(--line)!important;
+  box-shadow:0 10px 40px #162a5425!important;border-radius:21px!important;padding:5px!important;
+  z-index:50;box-sizing:border-box;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ }
+ html[data-a70] nav.bottom.a70-dock>button{
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px!important;padding:6px 2px!important;min-height:58px!important;min-width:0!important;width:100%!important;max-width:100%!important;
+  border:0!important;border-radius:15px!important;color:var(--muted)!important;background:transparent!important;
+  box-sizing:border-box;text-align:center;overflow:hidden;white-space:normal!important;letter-spacing:0!important;
+ }
+ html[data-a70] nav.bottom.a70-dock>button.active{background:var(--ep52-selected)!important;color:var(--bright)!important}
+ html[data-a70] nav.bottom.a70-dock>button>svg{height:22px!important;width:22px!important;flex:0 0 22px!important;background:none!important}
+ html[data-a70] nav.bottom.a70-dock>button>span.a70-nav-label{
+  display:block!important;box-sizing:border-box;width:100%!important;min-width:0!important;max-width:100%!important;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;font-size:clamp(9px,2.65vw,11px)!important;
+  font-weight:600!important;line-height:1.15!important;letter-spacing:0!important;
+  color:inherit!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere;
+  word-break:normal!important;margin:0!important;padding:0!important;
+ }
+ html[data-a70] nav.bottom.a70-dock>button.active>span.a70-nav-label{font-weight:700!important}
  .a70-profile-button .a70-nav-label{display:none}.a70-header .brand strong{font-size:20px!important}.a70-header{min-height:68px!important;margin-bottom:20px!important}
- html[data-a70] body.book-reading .a70-dock{display:none!important}
+ html[data-a70] body.book-reading nav.bottom.a70-dock,
+ html[data-a70] body[data-a70-tab="grammar"]:has(#ep322LearningNav[hidden]+#ep42Plan.ep43-running) nav.bottom.a70-dock{display:none!important}
+}
+@media(max-width:320px){
+ html[data-a70] nav.bottom.a70-dock>button>span.a70-nav-label{font-size:9px!important}
+ html[data-a70] nav.bottom.a70-dock>button>svg{height:20px!important;width:20px!important;flex-basis:20px!important}
 }
 @media(max-width:480px){.a70-greeting h1{font-size:40px!important}.a70-greeting .a70-text-button{display:none}.a70-hero-photo{height:174px}.a70-hero-copy{padding:21px}.a70-hero-copy .a70-primary{width:100%}.a70-hero h2{font-size:39px!important}.a70-area{grid-template-rows:72px auto auto;padding:13px}.a70-area img{height:65px!important}.a70-area strong{font-size:22px}
  html[data-a70] #wordsList{grid-template-columns:1fr}.ep52-video-feature{grid-template-columns:1fr}.ep52-video-copy{padding:18px!important}.ep281-results>.ep281-video-row .ep30-media{height:104px!important}.ep60-progress-metrics{gap:6px}.ep60-progress-metrics>div{padding:13px 8px}.ep60-progress-metrics strong{font-size:30px}.ep60-progress-metrics span{font-size:11px}.a70-route{padding:17px!important}

@@ -229,3 +229,7 @@ See README_40_0.md: integrated stability, Academy, Data Vault and Signature expe
 # 70.0.0 — Editorial Atelier / Nordic Next
 - New horizontal navigation, mobile floating dock, photographic editorial dashboard; rebuilt exercise workspace and answer layout.
 - Preserved controllers and data; 15 automated test suites passed.
+
+# 70.1.0 — Mobile dock hotfix
+- Isolate mobile label typography, fixed five-column grid, bottom safe area and content spacing.
+- Preserve data and training controllers.
