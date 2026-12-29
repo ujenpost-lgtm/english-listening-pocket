@@ -210,3 +210,7 @@ See README_40_0.md: integrated stability, Academy, Data Vault and Signature expe
 
 ## 42.0.0 — Adaptive Learning
 - A2–B1 adaptive plan, time budgets, due-first vocabulary review, modality evidence, Nordic Blue theme. Existing storage and reader retained.
+
+## 43.0.0 — Bookshelf & Guided Learning
+- Полиця обкладинок, імітація паперу та посторінковий режим.
+- Послідовна навчальна сесія, відновлення, підсумок і компактне меню.
