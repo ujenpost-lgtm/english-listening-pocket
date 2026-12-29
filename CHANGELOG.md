@@ -217,3 +217,7 @@ See README_40_0.md: integrated stability, Academy, Data Vault and Signature expe
 
 ## 51.0.0 — Personal English Studio
 - Єдиний реліз Nordic Blue 2.0, Adaptive Learning 3.0, Smart Vocabulary, Reader 2.0, Listening Studio, Living English, Story Universe, English for Analysts і Coach Bridge.
+
+# 52.0.0 — Unified Design System
+- Redesign of navigation, words, library, reader, video, learning screens and settings.
+- Kept underlying local data and learning engines. Added browser52 smoke-test scenario.

@@ -89,10 +89,10 @@ function drawWordList(){
   if(w.example)content.append(node('div','wordexample',w.example));
   if(w.note)content.append(node('div','wordexample','Нотатка: '+w.note));
   content.append(node('div','pill',({new:'Нова',learning:'Вивчаю',mastered:'Засвоєна'})[mastery(w)]+' · '+(wordBookSource(w)||(sourceType(w)==='video'?'відео':'мій словник'))));
-  content.addEventListener('click',()=>openCard({},w.id));
+  content.setAttribute('role','button');content.tabIndex=0;content.setAttribute('aria-label','Редагувати '+w.text);content.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCard({},w.id)}});content.addEventListener('click',()=>openCard({},w.id));
   const actions=node('div','mini-actions');
-  actions.append(BTN('Змінити',()=>openCard({},w.id)));
-  actions.append(BTN('×',()=>{if(!confirm('Видалити «'+w.text+'»?'))return;words=words.filter(x=>x.id!==w.id);saveWords();toast('Картку видалено')},'btn ghost small'));
+  const edit=BTN('Змінити',()=>openCard({},w.id),'btn alt small');edit.setAttribute('aria-label','Редагувати '+w.text);actions.append(edit);
+  const del=BTN('Видалити',()=>{if(!confirm('Видалити «'+w.text+'»?'))return;words=words.filter(x=>x.id!==w.id);saveWords();toast('Картку видалено')},'btn ghost small');del.setAttribute('aria-label','Видалити '+w.text);actions.append(del);
   item.append(content,actions);list.append(item);
  }
  if(selected.length>listLimit){const more=BTN('Ще 20 карток ↓',()=>{listLimit+=20;drawWordList()},'btn alt');more.style.width='100%';list.append(more)}
