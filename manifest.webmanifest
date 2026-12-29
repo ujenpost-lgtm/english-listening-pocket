@@ -1,13 +1,13 @@
 {
-  "name": "English Pocket 60.0.0 | Editorial Premium",
+  "name": "English Pocket 70.0.0 | Editorial Atelier",
   "short_name": "English Pocket",
   "description": "Слова, книги, відео та навчання. Локальні дані.",
   "lang": "uk",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f3ed",
-  "theme_color": "#f6f3ed",
+  "background_color": "#f7f8fa",
+  "theme_color": "#f7f8fa",
   "icons": [
     {
       "src": "./icon-192.png",

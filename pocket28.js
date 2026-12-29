@@ -38,12 +38,12 @@ function scheduledResult(w,t,r){if(!w?.srs||t.retry||r.skipped)return;const now=
 function intervalLabel(due,now=Date.now()){const minutes=Math.max(1,Math.round((due-now)/60000));return minutes<60?minutes+' хв':minutes<1440?Math.round(minutes/60)+' год':Math.round(minutes/1440)+' дн.';}
 function taskView(host,t,w,commit){
  const isReverse=t.kind==='reverse',audio=t.kind==='audio',context=t.kind==='context'||t.kind==='recall'&&!!t.masked,expected=context?t.surface:w.text,now=Date.now();
- host.append(E('h3','',isReverse?'Пригадай значення':audio?'Послухай і запиши':context?'Віднови пропущену фразу':'Пригадай англійську фразу'));
- if(audio){host.append(B('Прослухати',()=>speakEnglish(w.text),'btn alt'),P('Голос пристрою. Введи почуте англійською.'))}
- else if(isReverse)host.append(E('div','ep41-cue',w.text));
- else{if(context)host.append(E('div','ep41-cue',t.masked));host.append(P(w.meaning));if(!context)host.querySelector('.smallhint').classList.add('ep41-cue')}
+ host.classList.add('a70-recall-task');const prompt=E('div','a70-recall-prompt');host.append(prompt);prompt.append(E('h3','',isReverse?'Пригадай значення':audio?'Послухай і запиши':context?'Віднови пропущену фразу':'Пригадай англійську фразу'));
+ if(audio){prompt.append(B('Прослухати',()=>speakEnglish(w.text),'btn alt'),P('Голос пристрою. Введи почуте англійською.'))}
+ else if(isReverse)prompt.append(E('div','ep41-cue',w.text));
+ else{if(context)prompt.append(E('div','ep41-cue',t.masked));const meaning=P(w.meaning);prompt.append(meaning);if(!context)meaning.classList.add('ep41-cue')}
  const input=E('input','input ep41-answer');input.placeholder=isReverse?'Переклад або значення':'Відповідь англійською';input.autocomplete='off';input.autocapitalize='off';input.spellcheck=false;input.setAttribute('aria-label',input.placeholder);host.append(input);
- const actions=E('div','row wrap'),feedback=E('div','ep41-feedback');feedback.setAttribute('aria-live','polite');host.append(actions,feedback);let revealed=false,done=false,hinted=false,typo=false;
+ const actions=E('div','row wrap a70-recall-actions'),feedback=E('div','ep41-feedback');feedback.setAttribute('aria-live','polite');host.append(actions,feedback);let revealed=false,done=false,hinted=false,typo=false;
  const hint=B('Підказка',()=>{hinted=true;hint.disabled=true;feedback.textContent='Перші літери: '+expected.split(/\s+/).map(x=>x[0]+'…').join(' ')},'btn alt small');
  function reveal(force=false){if(revealed||done)return;const val=clean(input.value);if(!force&&!val){feedback.textContent='Спочатку спробуй пригадати.';return}
   let exact=false;

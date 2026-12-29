@@ -114,7 +114,7 @@ function renderLesson(){
  let item=batch[s.index];if(!item){s.index=0;item=batch[0]}
  const progress=node('div','lesson-badge');progress.append(node('strong','',stageTitle(s.stage)),node('span','lesson-sub',`${s.index+1} / ${batch.length}`));box.append(progress);
  const strip=node('div','lesson-progress');const fill=node('div');fill.style.width=100*(s.index+(s.stage==='learn'?0:s.stage==='practice'?batch.length:batch.length*2))/(batch.length*3)+'%';strip.append(fill);box.append(strip);
- const card=node('div','studycard');const controls=node('div','lesson-actions');
+ const card=node('div','studycard a70-flashcard');const controls=node('div','lesson-actions a70-flash-actions');
  if(s.stage==='learn'){
   card.append(node('div','smallhint','Прочитай і пригадай значення'),node('div','studytitle',item.text));
   controls.append(lessonAction('🔊',()=>speakEnglish(item.text),'btn alt'));

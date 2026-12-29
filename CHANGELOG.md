@@ -225,3 +225,7 @@ See README_40_0.md: integrated stability, Academy, Data Vault and Signature expe
 # 60.0.0 — Editorial Premium
 - New responsive shell, editorial dashboard, dedicated progress, focus lesson route, notebook dictionary, library and settings tabs.
 - Original learning controllers and local storage keys preserved. New UI controller test and browser smoke scenario.
+
+# 70.0.0 — Editorial Atelier / Nordic Next
+- New horizontal navigation, mobile floating dock, photographic editorial dashboard; rebuilt exercise workspace and answer layout.
+- Preserved controllers and data; 15 automated test suites passed.
