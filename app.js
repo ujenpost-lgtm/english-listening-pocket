@@ -365,7 +365,13 @@ function layoutPages(wanted=page,fraction=null,attempt=0){
  if(rect.width<20||rect.height<20){if(attempt<8){const stamp=readerLayoutToken;clearTimeout(readerLayoutTimer);readerLayoutTimer=setTimeout(()=>{if(stamp===readerLayoutToken)layoutPages(wanted,fraction,attempt+1)},50)}return}
  // Explicit viewport height avoids multicol/flex percentage-height failures on mobile.
  area.style.width='100%';area.style.height=Math.floor(rect.height)+'px';area.dataset.layout=settings.layout;
- if(settings.layout==='pages'){const innerWidth=Math.max(30,area.clientWidth-settings.margin*2);area.style.columnWidth=innerWidth+'px';area.style.columnGap=(settings.margin*2)+'px';}else{area.style.columnWidth='auto';area.style.columnGap='normal';area.scrollLeft=0}
+ area.classList.remove('ep51-pad-spread');
+ if(settings.layout==='pages'){
+ const g=window.EP51Core?.spreadGeometry(area.clientWidth,settings.margin,settings.spread!=='single')||{cols:1,columnWidth:Math.max(30,area.clientWidth-settings.margin*2),gap:settings.margin*2,step:area.clientWidth};
+ area.dataset.spread=g.cols===2?'two':'one';area.style.columnWidth=g.columnWidth+'px';area.style.columnGap=g.gap+'px';area.style.columnCount=String(g.cols);
+ // Prevent overlapping the preceding physical page on an odd, final spread.
+ if(g.cols===2){const extent=Math.max(0,area.scrollWidth-area.clientWidth);if(extent>1&&Math.abs((extent%g.step)-g.step/2)<Math.max(12,g.gap))area.classList.add('ep51-pad-spread')}
+ }else{area.dataset.spread='one';area.style.columnCount='auto';area.style.columnWidth='auto';area.style.columnGap='normal';area.scrollLeft=0}
  const axis=readerAxis();chapterPages=Math.max(1,Math.ceil((axis.extent-2)/axis.step)+1);
  page=fraction!==null&&Number.isFinite(fraction)?Math.round(Math.min(1,Math.max(0,fraction))*(chapterPages-1)):Math.min(chapterPages-1,Math.max(0,wanted));
  const pos=fraction!==null&&Number.isFinite(fraction)&&settings.layout==='scroll'?Math.max(0,Math.min(axis.extent,Math.round(fraction*axis.extent))):Math.min(axis.extent,page*axis.step);readerMoving=true;if(settings.layout==='pages')area.scrollLeft=pos;else area.scrollTop=pos;

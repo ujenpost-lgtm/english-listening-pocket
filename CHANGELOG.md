@@ -214,3 +214,6 @@ See README_40_0.md: integrated stability, Academy, Data Vault and Signature expe
 ## 43.0.0 — Bookshelf & Guided Learning
 - Полиця обкладинок, імітація паперу та посторінковий режим.
 - Послідовна навчальна сесія, відновлення, підсумок і компактне меню.
+
+## 51.0.0 — Personal English Studio
+- Єдиний реліз Nordic Blue 2.0, Adaptive Learning 3.0, Smart Vocabulary, Reader 2.0, Listening Studio, Living English, Story Universe, English for Analysts і Coach Bridge.

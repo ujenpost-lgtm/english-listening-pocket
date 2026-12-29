@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict'),C=require('./elite51-core'),DATA=require('./elite51-data'),R=require('./review41-core'),A=require('./adaptive42-core');
+const now=Date.UTC(2026,11,29,12),day=86400000;
+assert.equal(new Set(DATA.map(d=>d.id)).size,DATA.length);
+for(const d of DATA){assert(d.questions.length===3&&d.text&&d.terms.length);for(const q of d.questions){assert.equal(q.length,5);assert.equal(new Set(q.slice(1,4)).size,3);assert(q[4])}}
+assert.equal(DATA.filter(d=>d.track==='living').length,6);assert.equal(DATA.filter(d=>d.track==='analyst').length,6);assert.equal(DATA.filter(d=>d.track==='listening').length,4);assert.equal(DATA.filter(d=>d.track==='story').length,4);
+const state={events:[],records:{}};
+for(let i=0;i<3;i++)assert(C.addEvent(state,{id:'x'+i,skill:'reading',ok:i!==1,at:now-i*day},now));
+assert(!C.addEvent(state,{id:'x0',skill:'reading',ok:false,at:now},now));
+assert(!C.addEvent(state,{id:'future',skill:'reading',ok:true,at:now+1},now));
+const p=C.profile({state,now});assert.equal(p.find(x=>x.skill==='reading').percent,67);assert.equal(p.find(x=>x.skill==='listening').percent,null);
+const w={id:'test',text:'news report',meaning:'звіт',srs:{reps:1,last:now-day,due:now-1,interval:1}};assert.equal(C.category(w),'analyst');assert.equal(C.category({id:'z',text:'hello'}),'other');assert.equal(C.category({id:'z',text:'get together'}),'phrases');assert.equal(C.category(w,{test:'travel'}),'travel');assert.equal(C.groups([w],{},R,now).find(g=>g.id==='analyst').due,1);
+const topics=[['a','A2',null,'Past Simple',null,null,null,null,[[],[],[]]],['b','B1',null,'Present Perfect',null,null,null,null,[[],[],[]]]];
+const grammar={items:{'b:0':{lastOK:false,due:now-1,attempts:2}},history:[{id:'b',ok:false,at:now-100}]};
+assert.equal(C.weakGrammar(topics,grammar,now)[0].id,'b');const base=A.plan({words:[],topics,grammar,duration:10,now});const ranked=C.rerankGrammar(base,topics,grammar,['a'],now);assert.equal(ranked.actions.find(x=>x.kind==='grammar').tasks[0][0],'b');
+const story1=C.chooseContent(DATA,state,p,'story');assert.equal(story1.episode,1);state.records[story1.id]={completed:true};assert.equal(C.chooseContent(DATA,state,p,'story').episode,2);
+assert.equal(C.streak([now,now-day,now-2*day],now),3);
+assert.throws(()=>C.validateCoach({schema:'evil'},topics));const coach=C.validateCoach({schema:'english-pocket-coach-plan/1',grammarIds:['a','invalid','a'],track:'analyst',phrases:[{text:'source',meaning:'джерело',srs:{reps:999}}]},topics);assert.deepEqual(coach.grammarIds,['a']);assert.deepEqual(coach.phrases,[{text:'source',meaning:'джерело',example:''}]);
+assert.deepEqual(C.spreadGeometry(1000,20,true),{cols:2,columnWidth:460,gap:40,step:1000});assert.equal(C.spreadGeometry(390,20,true).cols,1);assert.equal(C.minutesLeft('one two three four',.5,2),1);
+console.log('Elite 51 core: authored content, evidence, deduplication, weak grammar, grouping, serial progression, coach validation, spread geometry passed');

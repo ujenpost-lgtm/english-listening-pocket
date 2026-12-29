@@ -11,7 +11,7 @@ let shelfSeq=0;
 drawShelf=async function(){
  const seq=++shelfSeq,list=D('booksList');try{
  const all=(await dbList()).sort((a,b)=>(b.readAt||b.created||0)-(a.readAt||a.created||0));if(seq!==shelfSeq)return;
- const query=keyText(D('bookSearch').value||''),shown=all.filter(b=>keyText(b.title||'').includes(query)),order=D('ep40BookSort')?.value;
+ const query=keyText(D('bookSearch').value||''),available=window.EP51?.filterBooks(all)||all,shown=available.filter(b=>keyText(b.title||'').includes(query)),order=D('ep40BookSort')?.value;
  if(order==='title')shown.sort((a,b)=>(a.title||'').localeCompare(b.title||''));if(order==='progress')shown.sort((a,b)=>fractionOf(b)-fractionOf(a));
  list.replaceChildren();D('continueReading').hidden=true;
  if(!shown.length){list.append(E('div','ep43-empty',all.length?'Книг не знайдено':'Додай свою першу книгу'));return}
@@ -24,7 +24,7 @@ drawShelf=async function(){
  if(b.id===savedBookId){const ribbon=E('span','ep43-ribbon');ribbon.title='Остання прочитана книга';cover.append(ribbon)}
  const menu=E('details','ep43-book-menu'),summary=E('summary','','⋯');summary.setAttribute('aria-label','Дії з книгою '+b.title);
  menu.append(summary,B('Видалити',async()=>{if(!confirm('Видалити книгу «'+b.title+'»? Картки залишаться.'))return;await dbDelete(b.id);if(book?.id===b.id){book=null;document.body.classList.remove('book-reading','reader-focus');show('libraryView');show('bookview',false)}drawShelf()},'btn danger small'));
- card.append(cover,menu);list.append(card);
+ window.EP51?.bookActions(b,menu);card.append(cover,menu);list.append(card);
  }
  for(const cols of [3,4])for(let i=0;i<(cols-shown.length%cols)%cols;i++){const slot=E('div','ep43-shelf-slot ep43-slot-'+cols);slot.setAttribute('aria-hidden','true');list.append(slot)}
  }catch(e){if(seq===shelfSeq)list.replaceChildren(E('div','empty','Не вдалося відкрити бібліотеку: '+e.message))}
@@ -35,7 +35,7 @@ drawShelf();
 const key='elp-43-journey',planRoot=D('ep42Plan'),navRoot=D('ep322LearningNav');
 let duration=Number(parseLS('elp-42-duration',20)),session=parseLS(key,null),active=false,moved=null,observer=null,stageHost=null,transition=null;
 if(![10,20,35].includes(duration))duration=20;
-const names={review:'Повторення',extra:'Повторення',grammar:'Граматика',new:'Нові фрази',reading:'Читання'};
+const names={review:'Повторення',extra:'Повторення',grammar:'Граматика',new:'Нові фрази',reading:'Читання',studio:'Практика'};
 const save=()=>putLS(key,session);
 const unfinished=()=>session&&Array.isArray(session.steps)&&session.index<session.steps.length;
 function actions(){
@@ -45,10 +45,11 @@ function actions(){
  if(r&&!r.finished&&r.tasks?.length){const old=steps.findIndex(a=>a.kind==='review'||a.kind==='extra');if(old>=0)steps.splice(old,1);steps.unshift({kind:r.extra?'extra':'review',count:r.tasks.length-r.index,minutes:Math.max(1,r.tasks.length-r.index)})}
  if(g&&!g.done&&g.tasks?.length){const old=steps.findIndex(a=>a.kind==='grammar');const a={kind:'grammar',count:g.tasks.length-g.index,tasks:[],minutes:2*(g.tasks.length-g.index)};if(old>=0)steps.splice(old,1,a);else steps.splice(steps[0]?.kind==='review'?1:0,0,a)}
  if(l&&l.stage!=='done'&&l.ids?.length&&!steps.some(a=>a.kind==='new'))steps.push({kind:'new',count:l.ids.length,minutes:l.ids.length*2});
- if(duration>10||!steps.length){const pool=EP28.storyPool.filter(x=>!x.solution&&x.questions?.length);const count=Number(parseLS('elp-43-reading-count',0))||0;if(pool.length)steps.push({kind:'reading',storyId:pool[count%pool.length].id,minutes:3,count:pool[count%pool.length].questions.length})}
+ if(window.EP51&&(duration>10||!steps.length)){steps.push(...EP51.routeStages(duration))}
+ else if(duration>10||!steps.length){const pool=EP28.storyPool.filter(x=>!x.solution&&x.questions?.length);const count=Number(parseLS('elp-43-reading-count',0))||0;if(pool.length)steps.push({kind:'reading',storyId:pool[count%pool.length].id,minutes:3,count:pool[count%pool.length].questions.length})}
  return steps;
 }
-function detail(a){return a.kind==='grammar'?(a.titles?.join(' · ')||a.count+' вправ'):a.kind==='reading'?'Коротка історія та запитання':a.count+' '+(a.kind==='new'?'нових фраз':'карток')}
+function detail(a){return a.kind==='studio'?(a.titleDetail||a.title):a.kind==='grammar'?(a.titles?.join(' · ')||a.count+' вправ'):a.kind==='reading'?'Коротка історія та запитання':a.count+' '+(a.kind==='new'?'нових фраз':'карток')}
 function restore(){observer?.disconnect();observer=null;if(moved){const {el,parent,next,hidden}=moved;parent.insertBefore(el,next?.parentNode===parent?next:null);el.hidden=hidden;moved=null}stageHost=null;transition=null;navRoot.hidden=false;planRoot.classList.remove('ep43-running')}
 function mount(el){moved={el,parent:el.parentNode,next:el.nextSibling,hidden:el.hidden};stageHost.append(el);el.hidden=false}
 function pause(){stopSpeech();active=false;restore();renderPlan(planRoot)}
@@ -59,7 +60,7 @@ function renderPlan(root){
  const hero=E('section','ep43-lesson-hero');hero.append(E('div','ep43-level','A2 → B1'),E('h1','',unfinished()?'Продовжимо урок':'Твій урок'),P(unfinished()?'Збережено поточний етап.':'Один маршрут, одна вправа за раз.'));
  const dur=E('div','ep43-duration');for(const n of [10,20,35]){const b=B(n+' хв',()=>{duration=n;putLS('elp-42-duration',n);renderPlan(root)},'ep42-choice');b.disabled=unfinished();b.setAttribute('aria-pressed',String(n===(unfinished()?session.duration:duration)));dur.append(b)}hero.append(dur,P('≈ '+steps.reduce((n,a)=>n+(a.minutes||0),0)+' хв за поточним маршрутом'));
  hero.append(B(unfinished()?'Продовжити урок →':'Почати урок →',()=>{if(unfinished()){active=true;renderRun()}else begin(steps)},'btn ep43-main'));root.append(hero);
- const list=E('section','ep43-route');list.append(E('h2','','Маршрут'));steps.forEach((a,i)=>{const row=E('div','ep43-step');row.dataset.state=unfinished()&&i<session.index?'done':unfinished()&&i===session.index?'current':'next';row.append(E('span','ep43-step-dot',row.dataset.state==='done'?'✓':String(i+1)));const text=E('div');text.append(E('strong','',names[a.kind]),P(detail(a)));row.append(text,E('span','ep43-step-time','≈ '+a.minutes+' хв'));list.append(row)});root.append(list);
+ const list=E('section','ep43-route');list.append(E('h2','','Маршрут'));steps.forEach((a,i)=>{const row=E('div','ep43-step');row.dataset.state=unfinished()&&i<session.index?'done':unfinished()&&i===session.index?'current':'next';row.append(E('span','ep43-step-dot',row.dataset.state==='done'?'✓':String(i+1)));const text=E('div');text.append(E('strong','',(a.title||names[a.kind])),P(detail(a)));row.append(text,E('span','ep43-step-time','≈ '+a.minutes+' хв'));list.append(row)});root.append(list);
  if(!unfinished()&&session?.index===session?.steps?.length)root.append(P('Попередній урок завершено. Новий маршрут враховує оновлений прогрес.'));
  if(unfinished())root.append(B('Закрити маршрут (вправи збережено)',()=>{if(confirm('Закрити цей маршрут? Результати вправ і незавершені тренажери залишаться.')){session=null;save();renderPlan(root)}},'btn ghost small'));
 }
@@ -71,6 +72,7 @@ function doneStage(a){
  return !!a.done;
 }
 function result(a){
+ if(a.kind==='studio')return a.result||'Практику завершено';
  if(a.kind==='review'||a.kind==='extra'){const r=parseLS('elp-28-repeat',null),xs=(a.empty?[]:r?.results||[]).filter(x=>!x.retry&&!x.skipped);return xs.length?xs.filter(x=>x.ok&&!x.assisted).length+' / '+xs.length+' самостійно':'Немає доступних карток'}
  if(a.kind==='grammar'){const xs=a.empty?[]:EP31Grammar.read().session?.results||[];return xs.length?xs.filter(x=>x.ok).length+' / '+xs.length+' правильно':'Немає доступних вправ'}
  if(a.kind==='new'){const l=lessonForToday();return l?.stage==='done'?'Цикл вивчення завершено':'Немає доступних нових фраз'}
@@ -78,7 +80,7 @@ function result(a){
 }
 function sync(){const a=session?.steps?.[session.index];if(!active||!a||!transition||!doneStage(a))return;
  if(!a.completed){a.completed=true;a.result=result(a);save()}
- observer?.disconnect();stageHost.hidden=true;transition.replaceChildren(E('div','ep43-done-icon','✓'),E('h2','',names[a.kind]+' — готово'),P(a.result),B(session.index+1===session.steps.length?'Завершити урок →':'Далі: '+names[session.steps[session.index+1].kind]+' →',()=>{session.index++;save();renderRun()},'btn ep43-main'));transition.hidden=false;
+ observer?.disconnect();stageHost.hidden=true;transition.replaceChildren(E('div','ep43-done-icon','✓'),E('h2','',(a.title||names[a.kind])+' — готово'),P(a.result),B(session.index+1===session.steps.length?'Завершити урок →':'Далі: '+(session.steps[session.index+1].title||names[session.steps[session.index+1].kind])+' →',()=>{session.index++;save();renderRun()},'btn ep43-main'));transition.hidden=false;
 }
 function reading(a){const s=EP28.storyPool.find(x=>x.id===a.storyId);if(!s){a.done=true;save();return}
  const panel=E('section','ep43-reading');panel.append(E('h2','',s.title),B('▶ Прослухати',()=>speakEnglish(s.text),'btn alt small'),B('Стоп',()=>stopSpeech(),'btn ghost small'));const t=E('p','ep43-reading-text',s.text);t.lang='en';panel.append(t);a.answers=a.answers||[];a.corrected=a.corrected||[];
@@ -88,14 +90,15 @@ function reading(a){const s=EP28.storyPool.find(x=>x.id===a.storyId);if(!s){a.do
 function renderRun(){
  restore();planRoot.replaceChildren();navRoot.hidden=true;planRoot.classList.add('ep43-running');
  const a=session.steps[session.index];
- if(!a){active=false;navRoot.hidden=false;const box=E('section','ep43-lesson-hero');box.append(E('div','ep43-done-icon','✓'),E('h1','','Урок завершено'),P('Результати збережено на пристрої.'));for(const step of session.steps){const row=E('div','ep43-step');row.append(E('strong','',names[step.kind]),P(step.result||'Завершено'));box.append(row)}box.append(B('До навчання',()=>renderPlan(planRoot)));planRoot.append(box);return}
- const head=E('section','ep43-session-head');const row=E('div','row between');row.append(B('← Пауза',pause,'btn ghost small'),E('span','smallhint',(session.index+1)+' / '+session.steps.length));head.append(row,E('h1','',names[a.kind]));const bars=E('div','ep43-segments');session.steps.forEach((_,i)=>{const seg=E('span');seg.dataset.state=i<session.index?'done':i===session.index?'current':'next';bars.append(seg)});head.append(bars);planRoot.append(head);
+ if(!a){active=false;navRoot.hidden=false;const box=E('section','ep43-lesson-hero');box.append(E('div','ep43-done-icon','✓'),E('h1','','Урок завершено'),P('Результати збережено на пристрої.'));for(const step of session.steps){const row=E('div','ep43-step');row.append(E('strong','',step.title||names[step.kind]),P(step.result||'Завершено'));box.append(row)}box.append(B('До навчання',()=>renderPlan(planRoot)));planRoot.append(box);return}
+ const head=E('section','ep43-session-head');const row=E('div','row between');row.append(B('← Пауза',pause,'btn ghost small'),E('span','smallhint',(session.index+1)+' / '+session.steps.length));head.append(row,E('h1','',a.title||names[a.kind]));const bars=E('div','ep43-segments');session.steps.forEach((_,i)=>{const seg=E('span');seg.dataset.state=i<session.index?'done':i===session.index?'current':'next';bars.append(seg)});head.append(bars);planRoot.append(head);
  stageHost=E('div','ep43-stage');transition=E('section','ep43-transition');transition.hidden=true;planRoot.append(stageHost,transition);
  if(a.completed){a.started=true;sync();return}
  if(a.started&&doneStage(a)){sync();return}
  if(a.kind==='review'||a.kind==='extra'){mount(D('ep28Repeat'));const before=parseLS('elp-28-repeat',null);EP28.startSmart(a.count,a.kind==='extra',a.ids||null);const after=parseLS('elp-28-repeat',null);if(!after||after.finished&&before?.id===after.id)a.empty=true}
  else if(a.kind==='grammar'){mount(D('ep322Grammar'));EP31Grammar.startAdaptive(a.tasks||[]);if(!EP31Grammar.read().session||EP31Grammar.read().session.done)a.empty=true}
  else if(a.kind==='new'){mount(D('lessonFlow'));EP28.selectMode('learn');if(!a.started&&lessonForToday()?.stage==='done'){lessonState=null;persistLesson()}if(!lessonForToday())startLesson(a.count);else renderLesson()}
+ else if(a.kind==='studio'&&window.EP51)EP51.renderRoute(stageHost,a,save,sync);
  else reading(a);
  a.started=true;save();observer=new MutationObserver(()=>sync());observer.observe(stageHost,{childList:true,subtree:true});sync();window.scrollTo(0,0)
 }
