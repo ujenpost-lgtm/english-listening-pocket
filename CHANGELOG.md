@@ -221,3 +221,7 @@ See README_40_0.md: integrated stability, Academy, Data Vault and Signature expe
 # 52.0.0 — Unified Design System
 - Redesign of navigation, words, library, reader, video, learning screens and settings.
 - Kept underlying local data and learning engines. Added browser52 smoke-test scenario.
+
+# 60.0.0 — Editorial Premium
+- New responsive shell, editorial dashboard, dedicated progress, focus lesson route, notebook dictionary, library and settings tabs.
+- Original learning controllers and local storage keys preserved. New UI controller test and browser smoke scenario.

@@ -12,7 +12,7 @@ const clean=(x)=>String(x??'').replace(/\s+/g,' ').trim();
 const keyText=(x)=>clean(x).normalize('NFKC').toLocaleLowerCase('en-US');
 let toastTimer;function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3500)}
 let activeTab='read',wordTab='list';
-function nav(tab){activeTab=tab;for(const name of ['today','read','words','watch','grammar','archive'])$(name+'Pane').classList.toggle('active',name===tab);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='read')drawShelf();if(tab==='words')drawWords();if(tab==='watch')drawVideos();window.scrollTo(0,0)}
+function nav(tab){activeTab=tab;for(const name of ['today','read','words','watch','grammar','archive','progress'])$(name+'Pane').classList.toggle('active',name===tab);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='read')drawShelf();if(tab==='words')drawWords();if(tab==='watch')drawVideos();window.scrollTo(0,0)}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.tab)));
 function chooseWordTab(next){wordTab=next;document.querySelectorAll('[data-wordtab]').forEach(b=>b.classList.toggle('active',b.dataset.wordtab===next));['list','review','practice'].forEach(x=>show(({list:'wordListPane',review:'reviewPane',practice:'practicePane'})[x],x===next));if(next==='list')drawWordList();if(next==='review')drawReview();if(next==='practice')drawPractice()}
 document.querySelectorAll('[data-wordtab]').forEach(b=>b.addEventListener('click',()=>chooseWordTab(b.dataset.wordtab)));
@@ -84,15 +84,15 @@ function drawWordList(){
  list.replaceChildren();$('wordTotal').textContent=selected.length+' карток';
  if(!selected.length){list.append(node('div','empty',words.length?'За цим фільтром карток немає.':'Картки з’являться тут. Натисни «Додати» або збережи фразу в книзі.'));return}
  for(const w of selected.slice(0,listLimit)){
-  const item=node('div','worditem'),content=node('div','worditem-content');
+  const item=node('article','worditem'),content=node('div','worditem-content');
   content.append(node('div','wordtext',(w.favorite?'☆ ':'')+w.text),node('div','wordmeaning',w.meaning||'Додай переклад →'));
   if(w.example)content.append(node('div','wordexample',w.example));
   if(w.note)content.append(node('div','wordexample','Нотатка: '+w.note));
   content.append(node('div','pill',({new:'Нова',learning:'Вивчаю',mastered:'Засвоєна'})[mastery(w)]+' · '+(wordBookSource(w)||(sourceType(w)==='video'?'відео':'мій словник'))));
   content.setAttribute('role','button');content.tabIndex=0;content.setAttribute('aria-label','Редагувати '+w.text);content.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCard({},w.id)}});content.addEventListener('click',()=>openCard({},w.id));
-  const actions=node('div','mini-actions');
-  const edit=BTN('Змінити',()=>openCard({},w.id),'btn alt small');edit.setAttribute('aria-label','Редагувати '+w.text);actions.append(edit);
-  const del=BTN('Видалити',()=>{if(!confirm('Видалити «'+w.text+'»?'))return;words=words.filter(x=>x.id!==w.id);saveWords();toast('Картку видалено')},'btn ghost small');del.setAttribute('aria-label','Видалити '+w.text);actions.append(del);
+  const actions=node('div','mini-actions ep60-word-actions'),menuDetails=node('details','ep60-word-menu');const menu=node('summary','','⋯');menu.setAttribute('aria-label','Дії з карткою '+w.text);menuDetails.append(menu);actions.append(menuDetails);
+  const edit=BTN('Змінити',()=>openCard({},w.id),'btn alt small');edit.setAttribute('aria-label','Редагувати '+w.text);menuDetails.append(edit);
+  const del=BTN('Видалити',()=>{if(!confirm('Видалити «'+w.text+'»?'))return;words=words.filter(x=>x.id!==w.id);saveWords();toast('Картку видалено')},'btn ghost small');del.setAttribute('aria-label','Видалити '+w.text);menuDetails.append(del);
   item.append(content,actions);list.append(item);
  }
  if(selected.length>listLimit){const more=BTN('Ще 20 карток ↓',()=>{listLimit+=20;drawWordList()},'btn alt');more.style.width='100%';list.append(more)}
